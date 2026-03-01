@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>지하가 · 주문/결제</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --black:#0e0e0e;--white:#f5f4f0;--accent:#c8401a;--gray:#888;--light:#e8e6e0;--bg:#f0efe9; }
+body { background:var(--white); color:var(--black); font-family:'Noto Sans KR',sans-serif; font-weight:300; }
+a { text-decoration:none; color:inherit; }
+nav { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; justify-content:space-between; align-items:center; padding:20px 40px; background:var(--white); border-bottom:1px solid var(--light); }
+.logo { font-family:'Noto Serif KR',serif; font-size:22px; font-weight:700; }
+.logo span { color:var(--accent); }
+nav ul { display:flex; gap:32px; list-style:none; }
+nav ul a { font-size:13px; transition:color 0.2s; }
+nav ul a:hover { color:var(--accent); }
+.nav-actions { display:flex; gap:16px; align-items:center; }
+.btn-login { font-size:13px; color:var(--gray); }
+.btn-cart { background:var(--black); color:var(--white); border:none; padding:8px 18px; font-size:12px; font-family:'Noto Sans KR',sans-serif; cursor:pointer; }
+
+.page-wrap { margin-top: 61px; }
+.page-header { padding: 40px 40px 0; border-bottom: 1px solid var(--light); }
+.page-header-tag { font-size:11px; letter-spacing:3px; color:var(--accent); text-transform:uppercase; margin-bottom:10px; display:block; }
+.page-header-title { font-family:'Noto Serif KR',serif; font-size:32px; font-weight:700; margin-bottom:24px; }
+.steps { display:flex; }
+.step { padding:12px 24px; font-size:12px; color:var(--gray); border-top:2px solid var(--light); }
+.step.active { color:var(--black); border-top-color:var(--black); font-weight:500; }
+.step.done { border-top-color:var(--accent); }
+
+.checkout-layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 32px;
+  padding: 32px 40px;
+  align-items: start;
+}
+
+.section { margin-bottom: 32px; }
+.section-title {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--light);
+}
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: span 2; }
+label { font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--gray); }
+input, select { border:1px solid var(--light); background:var(--white); padding:12px 14px; font-size:13px; font-family:'Noto Sans KR',sans-serif; font-weight:300; color:var(--black); outline:none; transition:border-color 0.2s; width:100%; }
+input:focus, select:focus { border-color: var(--black); }
+
+.addr-row { display: flex; gap: 8px; }
+.addr-btn { background:var(--black); color:var(--white); border:none; padding:12px 16px; font-size:12px; font-family:'Noto Sans KR',sans-serif; cursor:pointer; white-space:nowrap; }
+
+/* PAYMENT METHODS */
+.payment-methods { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+.payment-method {
+  border: 1px solid var(--light);
+  background: var(--white);
+  padding: 12px 20px;
+  font-size: 13px;
+  font-family: 'Noto Sans KR', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.payment-method.active { border-color: var(--black); background: var(--black); color: var(--white); }
+.payment-method:hover:not(.active) { border-color: #999; }
+
+/* ORDER SUMMARY (right) */
+.order-summary {
+  background: var(--bg);
+  padding: 28px;
+  position: sticky;
+  top: 93px;
+}
+.summary-title { font-family:'Noto Serif KR',serif; font-size:18px; font-weight:700; margin-bottom:20px; }
+
+.order-item {
+  display: flex;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--light);
+  align-items: center;
+}
+.order-item:last-of-type { margin-bottom: 20px; }
+.order-item-img { width: 56px; height: 70px; background: var(--white); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+.order-item-name { font-size: 13px; flex: 1; }
+.order-item-store { font-size: 10px; color: var(--gray); margin-bottom: 4px; }
+.order-item-option { font-size: 11px; color: var(--gray); margin-top: 4px; }
+.order-item-price { font-family:'Noto Serif KR',serif; font-size:15px; font-weight:700; flex-shrink:0; }
+
+.summary-row { display:flex; justify-content:space-between; font-size:13px; margin-bottom:12px; }
+.summary-row-label { color:var(--gray); }
+.summary-divider { border:none; border-top:1px solid var(--light); margin:16px 0; }
+.summary-total { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:24px; }
+.summary-total-label { font-size:14px; font-weight:500; }
+.summary-total-value { font-family:'Noto Serif KR',serif; font-size:28px; font-weight:700; }
+
+.btn-pay {
+  width:100%;
+  background:var(--accent);
+  color:var(--white);
+  border:none;
+  padding:18px;
+  font-size:15px;
+  font-family:'Noto Sans KR',sans-serif;
+  font-weight:500;
+  cursor:pointer;
+  letter-spacing:0.5px;
+  transition:opacity 0.2s;
+  margin-bottom:12px;
+}
+.btn-pay:hover { opacity: 0.85; }
+
+.agree-pay { font-size:11px; color:var(--gray); text-align:center; line-height:1.7; }
+.agree-pay a { color:var(--black); text-decoration:underline; }
+
+footer { background:var(--black); color:#555; padding:40px 40px 32px; }
+.footer-bottom { display:flex; justify-content:space-between; font-size:12px; }
+
+@media (max-width: 900px) {
+  .checkout-layout { grid-template-columns: 1fr; }
+  .order-summary { position: static; }
+  nav { padding: 16px 20px; }
+  nav ul { display: none; }
+  .page-header, .checkout-layout { padding-left: 20px; padding-right: 20px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-group.full { grid-column: span 1; }
+}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="logo">지하가<span>.</span></a>
+  <ul><li><a href="products.html">전체 상품</a></li><li><a href="#">상가 목록</a></li></ul>
+  <div class="nav-actions">
+    <a href="login.html" class="btn-login">로그인</a>
+    <a href="cart.html"><button class="btn-cart">장바구니 2</button></a>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-header">
+    <span class="page-header-tag">Checkout</span>
+    <h1 class="page-header-title">주문/결제</h1>
+    <div class="steps">
+      <div class="step done">01 장바구니</div>
+      <div class="step active">02 주문/결제</div>
+      <div class="step">03 완료</div>
+    </div>
+  </div>
+
+  <div class="checkout-layout">
+    <div>
+      <!-- 배송지 -->
+      <div class="section">
+        <div class="section-title">배송지 정보</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>받는 분</label>
+            <input type="text" placeholder="이름">
+          </div>
+          <div class="form-group">
+            <label>연락처</label>
+            <input type="tel" placeholder="010-0000-0000">
+          </div>
+          <div class="form-group full">
+            <label>주소</label>
+            <div class="addr-row">
+              <input type="text" placeholder="우편번호" style="max-width:140px;">
+              <button class="addr-btn">주소 검색</button>
+            </div>
+            <input type="text" placeholder="기본 주소" style="margin-top:8px;">
+            <input type="text" placeholder="상세 주소 (동, 호수 등)" style="margin-top:8px;">
+          </div>
+          <div class="form-group full">
+            <label>배송 메모</label>
+            <select>
+              <option>배송 메모를 선택해주세요</option>
+              <option>부재시 경비실에 맡겨주세요</option>
+              <option>부재시 문 앞에 놓아주세요</option>
+              <option>직접 입력</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 결제 수단 -->
+      <div class="section">
+        <div class="section-title">결제 수단</div>
+        <div class="payment-methods">
+          <button class="payment-method active" onclick="selectPay(this)">💳 신용/체크카드</button>
+          <button class="payment-method" onclick="selectPay(this)">💬 카카오페이</button>
+          <button class="payment-method" onclick="selectPay(this)">🟢 네이버페이</button>
+          <button class="payment-method" onclick="selectPay(this)">🏦 무통장입금</button>
+          <button class="payment-method" onclick="selectPay(this)">📱 휴대폰 결제</button>
+        </div>
+        <div style="background:var(--bg);padding:20px;">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>카드 번호</label>
+              <input type="text" placeholder="0000 - 0000 - 0000 - 0000">
+            </div>
+            <div class="form-group">
+              <label>유효기간</label>
+              <input type="text" placeholder="MM / YY">
+            </div>
+            <div class="form-group">
+              <label>CVC</label>
+              <input type="text" placeholder="000">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDER SUMMARY -->
+    <div class="order-summary">
+      <div class="summary-title">주문 상품</div>
+      <div class="order-item">
+        <div class="order-item-img">👗</div>
+        <div class="order-item-name">
+          <div class="order-item-store">미소패션</div>
+          린넨 와이드 팬츠
+          <div class="order-item-option">아이보리 / M / 1개</div>
+        </div>
+        <div class="order-item-price">18,000원</div>
+      </div>
+      <div class="order-item">
+        <div class="order-item-img">💍</div>
+        <div class="order-item-name">
+          <div class="order-item-store">골든액세서리</div>
+          레이어드 목걸이 세트
+          <div class="order-item-option">골드 / 1개</div>
+        </div>
+        <div class="order-item-price">12,000원</div>
+      </div>
+
+      <div class="summary-row"><span class="summary-row-label">상품 금액</span><span>63,000원</span></div>
+      <div class="summary-row"><span class="summary-row-label">할인</span><span style="color:var(--accent)">-33,000원</span></div>
+      <div class="summary-row"><span class="summary-row-label">배송비</span><span>3,000원</span></div>
+      <hr class="summary-divider">
+      <div class="summary-total">
+        <span class="summary-total-label">최종 결제</span>
+        <span class="summary-total-value">33,000원</span>
+      </div>
+      <a href="mypage.html">
+        <button class="btn-pay">33,000원 결제하기</button>
+      </a>
+      <p class="agree-pay">결제 시 <a href="#">이용약관</a> 및 <a href="#">개인정보 처리방침</a>에 동의합니다.</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-bottom"><span>© 2025 지하가. All rights reserved.</span><span>대전광역시 중구 중앙로 지하상가</span></div>
+</footer>
+<script>
+function selectPay(btn) {
+  document.querySelectorAll('.payment-method').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

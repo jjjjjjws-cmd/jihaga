@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>지하가 · 마이페이지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --black:#0e0e0e;--white:#f5f4f0;--accent:#c8401a;--gray:#888;--light:#e8e6e0;--bg:#f0efe9; }
+body { background:var(--bg); color:var(--black); font-family:'Noto Sans KR',sans-serif; font-weight:300; }
+a { text-decoration:none; color:inherit; }
+nav { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; justify-content:space-between; align-items:center; padding:20px 40px; background:var(--white); border-bottom:1px solid var(--light); }
+.logo { font-family:'Noto Serif KR',serif; font-size:22px; font-weight:700; }
+.logo span { color:var(--accent); }
+nav ul { display:flex; gap:32px; list-style:none; }
+nav ul a { font-size:13px; transition:color 0.2s; }
+nav ul a:hover { color:var(--accent); }
+.nav-actions { display:flex; gap:16px; align-items:center; }
+.btn-login { font-size:13px; color:var(--gray); }
+.btn-cart { background:var(--black); color:var(--white); border:none; padding:8px 18px; font-size:12px; font-family:'Noto Sans KR',sans-serif; cursor:pointer; }
+
+/* HERO */
+.mypage-hero {
+  margin-top: 61px;
+  background: var(--black);
+  padding: 48px 40px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.mypage-hero-left { }
+.mypage-tag { font-size:11px; letter-spacing:3px; color:var(--accent); text-transform:uppercase; margin-bottom:10px; display:block; }
+.mypage-name { font-family:'Noto Serif KR',serif; font-size:28px; font-weight:700; color:var(--white); margin-bottom:6px; }
+.mypage-email { font-size:13px; color:#555; }
+.mypage-stats { display:flex; gap:40px; }
+.mypage-stat { text-align:center; }
+.mypage-stat-num { font-family:'Noto Serif KR',serif; font-size:28px; font-weight:700; color:var(--white); }
+.mypage-stat-label { font-size:11px; color:#555; margin-top:4px; letter-spacing:0.5px; }
+
+/* LAYOUT */
+.mypage-layout {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 0;
+  padding: 0;
+}
+
+.mypage-sidebar {
+  padding: 32px 24px;
+  border-right: 1px solid var(--light);
+  background: var(--white);
+  min-height: calc(100vh - 200px);
+  position: sticky;
+  top: 61px;
+}
+
+.sidebar-menu { list-style: none; }
+.sidebar-menu-item {
+  padding: 11px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-left: 2px solid transparent;
+  color: var(--gray);
+}
+.sidebar-menu-item:hover { color: var(--black); }
+.sidebar-menu-item.active { color: var(--black); font-weight: 500; border-left-color: var(--accent); background: var(--bg); }
+.sidebar-menu-label { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--gray); margin:20px 12px 8px; }
+
+.mypage-content { padding: 32px; background: var(--bg); min-height: calc(100vh - 200px); }
+
+/* TABS */
+.content-tab { display: none; }
+.content-tab.active { display: block; }
+
+/* ORDER LIST */
+.order-filter { display:flex; gap:8px; margin-bottom:20px; }
+.filter-btn { border:1px solid var(--light); background:var(--white); padding:7px 16px; font-size:12px; font-family:'Noto Sans KR',sans-serif; cursor:pointer; transition:all 0.2s; }
+.filter-btn.active, .filter-btn:hover { background:var(--black); color:var(--white); border-color:var(--black); }
+
+.order-card {
+  background: var(--white);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.order-card-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--light);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.order-num { font-size:12px; color:var(--gray); }
+.order-date { font-size:12px; color:var(--gray); }
+
+.badge { display:inline-block; padding:4px 10px; font-size:11px; font-weight:500; }
+.badge-success { background:#edf7f2; color:#2a7d4f; }
+.badge-warning { background:#fef8e7; color:#b07a00; }
+.badge-gray { background:var(--light); color:var(--gray); }
+.badge-accent { background:#fdf0ed; color:var(--accent); }
+
+.order-items {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--light);
+}
+
+.order-item-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 8px 0;
+}
+.order-item-img { width:52px; height:64px; background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; }
+.order-item-info { flex:1; }
+.order-item-store { font-size:10px; color:var(--gray); margin-bottom:4px; }
+.order-item-name { font-size:13px; }
+.order-item-option { font-size:11px; color:var(--gray); margin-top:3px; }
+.order-item-price { font-family:'Noto Serif KR',serif; font-size:15px; font-weight:700; }
+
+.order-card-footer {
+  padding: 14px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.order-total-label { font-size:12px; color:var(--gray); }
+.order-total { font-family:'Noto Serif KR',serif; font-size:20px; font-weight:700; }
+
+.order-actions { display:flex; gap:8px; }
+.btn-sm {
+  border:1px solid var(--light);
+  background:var(--white);
+  padding:7px 14px;
+  font-size:12px;
+  font-family:'Noto Sans KR',sans-serif;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.btn-sm:hover { border-color:var(--black); }
+.btn-sm.accent { background:var(--accent); color:var(--white); border-color:var(--accent); }
+
+/* WISHLIST */
+.wishlist-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.wish-card { background:var(--white); cursor:pointer; }
+.wish-img { background:var(--bg); aspect-ratio:3/4; display:flex; align-items:center; justify-content:center; font-size:40px; position:relative; }
+.wish-remove { position:absolute; top:10px; right:10px; background:var(--white); border:none; width:28px; height:28px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; color:var(--gray); }
+.wish-info { padding:12px; }
+.wish-store { font-size:10px; color:var(--gray); margin-bottom:4px; }
+.wish-name { font-size:13px; margin-bottom:8px; }
+.wish-price { font-family:'Noto Serif KR',serif; font-size:15px; font-weight:700; }
+
+/* PROFILE */
+.profile-form { background:var(--white); padding:28px; max-width:520px; }
+.form-group { margin-bottom:16px; }
+label { display:block; font-size:11px; letter-spacing:0.5px; text-transform:uppercase; color:var(--gray); margin-bottom:8px; }
+input { width:100%; border:1px solid var(--light); background:var(--white); padding:12px 14px; font-size:13px; font-family:'Noto Sans KR',sans-serif; font-weight:300; color:var(--black); outline:none; transition:border-color 0.2s; }
+input:focus { border-color:var(--black); }
+.btn-save { background:var(--black); color:var(--white); border:none; padding:14px 28px; font-size:13px; font-family:'Noto Sans KR',sans-serif; cursor:pointer; margin-top:8px; transition:background 0.2s; }
+.btn-save:hover { background:var(--accent); }
+
+footer { background:var(--black); color:#555; padding:40px; }
+.footer-bottom { display:flex; justify-content:space-between; font-size:12px; }
+
+@media (max-width: 900px) {
+  .mypage-layout { grid-template-columns: 1fr; }
+  .mypage-sidebar { position:static; min-height:auto; display:flex; overflow-x:auto; gap:0; padding:16px 20px; border-right:none; border-bottom:1px solid var(--light); }
+  .sidebar-menu { display:flex; gap:0; }
+  .sidebar-menu-item { white-space:nowrap; border-left:none; border-bottom:2px solid transparent; padding:10px 16px; }
+  .sidebar-menu-item.active { border-bottom-color:var(--accent); border-left-color:transparent; background:none; }
+  .sidebar-menu-label { display:none; }
+  .mypage-content { padding:20px; }
+  .wishlist-grid { grid-template-columns:repeat(2,1fr); }
+  nav { padding:16px 20px; }
+  nav ul { display:none; }
+  .mypage-hero { flex-direction:column; gap:24px; padding:32px 20px; align-items:flex-start; }
+}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="logo">지하가<span>.</span></a>
+  <ul><li><a href="products.html">전체 상품</a></li><li><a href="#">상가 목록</a></li></ul>
+  <div class="nav-actions">
+    <span class="btn-login">홍길동님</span>
+    <a href="cart.html"><button class="btn-cart">장바구니 0</button></a>
+  </div>
+</nav>
+
+<div class="mypage-hero">
+  <div class="mypage-hero-left">
+    <span class="mypage-tag">My Account</span>
+    <div class="mypage-name">홍길동</div>
+    <div class="mypage-email"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="9ef6f1f0f9defbe6fff3eef2fbb0fdf1f3">[email&#160;protected]</a></div>
+  </div>
+  <div class="mypage-stats">
+    <div class="mypage-stat">
+      <div class="mypage-stat-num">12</div>
+      <div class="mypage-stat-label">주문</div>
+    </div>
+    <div class="mypage-stat">
+      <div class="mypage-stat-num">5</div>
+      <div class="mypage-stat-label">위시리스트</div>
+    </div>
+    <div class="mypage-stat">
+      <div class="mypage-stat-num">3</div>
+      <div class="mypage-stat-label">리뷰</div>
+    </div>
+  </div>
+</div>
+
+<div class="mypage-layout">
+  <aside class="mypage-sidebar">
+    <div class="sidebar-menu-label">쇼핑</div>
+    <ul class="sidebar-menu">
+      <li class="sidebar-menu-item active" onclick="showTab('orders', this)">주문 내역</li>
+      <li class="sidebar-menu-item" onclick="showTab('wishlist', this)">위시리스트</li>
+      <li class="sidebar-menu-item" onclick="showTab('reviews', this)">내 리뷰</li>
+    </ul>
+    <div class="sidebar-menu-label">계정</div>
+    <ul class="sidebar-menu">
+      <li class="sidebar-menu-item" onclick="showTab('profile', this)">개인정보 수정</li>
+      <li class="sidebar-menu-item" onclick="showTab('profile', this)">배송지 관리</li>
+      <li class="sidebar-menu-item" style="color:var(--accent);">로그아웃</li>
+    </ul>
+  </aside>
+
+  <div class="mypage-content">
+
+    <!-- 주문 내역 -->
+    <div class="content-tab active" id="tab-orders">
+      <div class="order-filter">
+        <button class="filter-btn active">전체</button>
+        <button class="filter-btn">배송 중</button>
+        <button class="filter-btn">완료</button>
+        <button class="filter-btn">취소/환불</button>
+      </div>
+
+      <div class="order-card">
+        <div class="order-card-header">
+          <div>
+            <span class="order-num">#20250101</span>
+            <span class="order-date" style="margin-left:12px;">2025.01.05</span>
+          </div>
+          <span class="badge badge-warning">배송 준비 중</span>
+        </div>
+        <div class="order-items">
+          <div class="order-item-row">
+            <div class="order-item-img">👗</div>
+            <div class="order-item-info">
+              <div class="order-item-store">미소패션</div>
+              <div class="order-item-name">린넨 와이드 팬츠</div>
+              <div class="order-item-option">아이보리 / M / 1개</div>
+            </div>
+            <div class="order-item-price">18,000원</div>
+          </div>
+          <div class="order-item-row">
+            <div class="order-item-img">💍</div>
+            <div class="order-item-info">
+              <div class="order-item-store">골든액세서리</div>
+              <div class="order-item-name">레이어드 목걸이 세트</div>
+              <div class="order-item-option">골드 / 1개</div>
+            </div>
+            <div class="order-item-price">12,000원</div>
+          </div>
+        </div>
+        <div class="order-card-footer">
+          <div>
+            <div class="order-total-label">결제 금액</div>
+            <div class="order-total">33,000원</div>
+          </div>
+          <div class="order-actions">
+            <button class="btn-sm">주문 상세</button>
+            <button class="btn-sm">배송 조회</button>
+            <button class="btn-sm accent">구매 확정</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="order-card">
+        <div class="order-card-header">
+          <div>
+            <span class="order-num">#20250098</span>
+            <span class="order-date" style="margin-left:12px;">2025.01.03</span>
+          </div>
+          <span class="badge badge-gray">배송 완료</span>
+        </div>
+        <div class="order-items">
+          <div class="order-item-row">
+            <div class="order-item-img">👟</div>
+            <div class="order-item-info">
+              <div class="order-item-store">스타일슈즈</div>
+              <div class="order-item-name">캔버스 스니커즈</div>
+              <div class="order-item-option">화이트 / 260 / 1개</div>
+            </div>
+            <div class="order-item-price">22,000원</div>
+          </div>
+        </div>
+        <div class="order-card-footer">
+          <div>
+            <div class="order-total-label">결제 금액</div>
+            <div class="order-total">25,000원</div>
+          </div>
+          <div class="order-actions">
+            <button class="btn-sm">주문 상세</button>
+            <button class="btn-sm">리뷰 작성</button>
+            <button class="btn-sm">교환/반품</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 위시리스트 -->
+    <div class="content-tab" id="tab-wishlist">
+      <div class="wishlist-grid">
+        <a href="product-detail.html" class="wish-card">
+          <div class="wish-img">
+            👗
+            <button class="wish-remove" onclick="event.preventDefault()">✕</button>
+          </div>
+          <div class="wish-info">
+            <div class="wish-store">미소패션</div>
+            <div class="wish-name">오버핏 줄무늬 셔츠</div>
+            <div class="wish-price">19,000원</div>
+          </div>
+        </a>
+        <a href="product-detail.html" class="wish-card">
+          <div class="wish-img">
+            👜
+            <button class="wish-remove" onclick="event.preventDefault()">✕</button>
+          </div>
+          <div class="wish-info">
+            <div class="wish-store">백팩나라</div>
+            <div class="wish-name">미니 크로스백</div>
+            <div class="wish-price">25,000원</div>
+          </div>
+        </a>
+        <a href="product-detail.html" class="wish-card">
+          <div class="wish-img">
+            🧥
+            <button class="wish-remove" onclick="event.preventDefault()">✕</button>
+          </div>
+          <div class="wish-info">
+            <div class="wish-store">미소패션</div>
+            <div class="wish-name">루즈핏 트렌치코트</div>
+            <div class="wish-price">45,000원</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- 리뷰 -->
+    <div class="content-tab" id="tab-reviews">
+      <div style="background:var(--white);padding:24px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+          <div>
+            <div style="font-size:10px;color:var(--gray);margin-bottom:4px;">미소패션 · 린넨 와이드 팬츠</div>
+            <div style="color:#f0a500;margin-bottom:6px;">★★★★★</div>
+            <p style="font-size:13px;line-height:1.7;">정말 시원하고 예뻐요. 두 장 더 샀습니다!</p>
+          </div>
+          <span style="font-size:11px;color:var(--gray);">2025.01.03</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn-sm">수정</button>
+          <button class="btn-sm" style="color:var(--accent);">삭제</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 개인정보 -->
+    <div class="content-tab" id="tab-profile">
+      <div class="profile-form">
+        <div class="form-group">
+          <label>이름</label>
+          <input type="text" value="홍길동">
+        </div>
+        <div class="form-group">
+          <label>이메일</label>
+          <input type="email" value="hong@example.com">
+        </div>
+        <div class="form-group">
+          <label>연락처</label>
+          <input type="tel" value="010-1234-5678">
+        </div>
+        <div class="form-group">
+          <label>현재 비밀번호</label>
+          <input type="password" placeholder="현재 비밀번호">
+        </div>
+        <div class="form-group">
+          <label>새 비밀번호</label>
+          <input type="password" placeholder="새 비밀번호 (변경 시만 입력)">
+        </div>
+        <button class="btn-save">저장하기</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <div class="footer-bottom"><span>© 2025 지하가. All rights reserved.</span><span>대전광역시 중구 중앙로 지하상가</span></div>
+</footer>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+function showTab(id, el) {
+  document.querySelectorAll('.content-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.sidebar-menu-item').forEach(i => i.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  el.classList.add('active');
+}
+document.querySelectorAll('.filter-

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>지하가 · 관리자</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--black:#0e0e0e;--white:#f5f4f0;--accent:#c8401a;--gray:#888;--light:#e8e6e0;--bg:#f0efe9;--sw:220px;--success:#2a7d4f;--warning:#b07a00}
+body{background:var(--bg);color:var(--black);font-family:'Noto Sans KR',sans-serif;font-weight:300;min-height:100vh;display:flex}
+a{text-decoration:none;color:inherit}
+.sidebar{width:var(--sw);background:var(--black);min-height:100vh;position:fixed;top:0;left:0;display:flex;flex-direction:column;z-index:50}
+.sidebar-logo{padding:28px 24px;border-bottom:1px solid #1e1e1e}
+.sidebar-logo a{font-family:'Noto Serif KR',serif;font-size:20px;font-weight:700;color:var(--white)}
+.sidebar-logo a span{color:var(--accent)}
+.sidebar-label{font-size:10px;letter-spacing:2px;color:#444;text-transform:uppercase;margin-top:4px}
+.sidebar-nav{flex:1;padding:24px 0}
+.nav-group{margin-bottom:32px}
+.nav-group-title{font-size:10px;letter-spacing:2px;color:#444;text-transform:uppercase;padding:0 24px;margin-bottom:8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 24px;font-size:13px;color:#666;cursor:pointer;transition:color 0.2s,background 0.2s;border-left:2px solid transparent}
+.nav-item:hover{color:var(--white);background:#161616}
+.nav-item.active{color:var(--white);border-left-color:var(--accent);background:#161616}
+.nav-item .icon{font-size:16px;width:20px;text-align:center}
+.sidebar-footer{padding:20px 24px;border-top:1px solid #1e1e1e;font-size:12px;color:#444}
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--white);border-bottom:1px solid var(--light);padding:16px 32px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:40}
+.topbar-title{font-family:'Noto Serif KR',serif;font-size:18px;font-weight:700}
+.topbar-right{display:flex;gap:12px;align-items:center}
+.btn{border:none;padding:9px 18px;font-size:12px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:opacity 0.2s}
+.btn:hover{opacity:0.85}
+.btn-primary{background:var(--black);color:var(--white)}
+.btn-accent{background:var(--accent);color:var(--white)}
+.btn-outline{background:transparent;border:1px solid var(--light);color:var(--black)}
+.btn-sm{padding:6px 12px;font-size:11px}
+.btn-danger{background:#fdf0ed;color:var(--accent)}
+.btn-success{background:#edf7f2;color:var(--success)}
+.content{padding:32px}
+.page{display:none}
+.page.active{display:block}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px}
+.stat-card{background:var(--white);padding:24px;border:1px solid var(--light)}
+.stat-card-label{font-size:11px;letter-spacing:1px;color:var(--gray);text-transform:uppercase;margin-bottom:12px}
+.stat-card-value{font-family:'Noto Serif KR',serif;font-size:32px;font-weight:700;margin-bottom:8px}
+.stat-card-change{font-size:12px;color:var(--success)}
+.stat-card.dark{background:var(--black)}
+.stat-card.dark .stat-card-label,.stat-card.dark .stat-card-change{color:#555}
+.stat-card.dark .stat-card-value{color:var(--white)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:32px}
+.card{background:var(--white);border:1px solid var(--light);margin-bottom:20px}
+.card-header{padding:20px 24px;border-bottom:1px solid var(--light);display:flex;justify-content:space-between;align-items:center}
+.card-title{font-size:14px;font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:12px 20px;font-size:11px;letter-spacing:0.5px;color:var(--gray);font-weight:400;border-bottom:1px solid var(--light);background:#faf9f6}
+td{padding:14px 20px;border-bottom:1px solid var(--light);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#faf9f6}
+.badge{display:inline-block;padding:3px 8px;font-size:11px;font-weight:500}
+.badge-success{background:#edf7f2;color:var(--success)}
+.badge-warning{background:#fef8e7;color:var(--warning)}
+.badge-danger{background:#fdf0ed;color:var(--accent)}
+.badge-gray{background:var(--light);color:var(--gray)}
+.badge-black{background:var(--black);color:var(--white)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:span 2}
+label{font-size:11px;letter-spacing:0.5px;color:var(--gray);text-transform:uppercase}
+input,select,textarea{border:1px solid var(--light);background:var(--white);padding:10px 14px;font-size:13px;font-family:'Noto Sans KR',sans-serif;font-weight:300;color:var(--black);outline:none;transition:border-color 0.2s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--black)}
+textarea{resize:vertical;min-height:80px}
+.search-bar{display:flex;gap:12px;margin-bottom:20px}
+.search-input{flex:1;max-width:320px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);width:560px;max-width:90vw;max-height:90vh;overflow-y:auto}
+.modal-header{padding:24px 28px;border-bottom:1px solid var(--light);display:flex;justify-content:space-between;align-items:center}
+.modal-title{font-family:'Noto Serif KR',serif;font-size:18px;font-weight:700}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--gray)}
+.modal-body{padding:28px}
+.modal-footer{padding:20px 28px;border-top:1px solid var(--light);display:flex;justify-content:flex-end;gap:12px}
+.toast{position:fixed;bottom:32px;right:32px;background:var(--black);color:var(--white);padding:14px 24px;font-size:13px;z-index:999;opacity:0;transition:opacity 0.3s;pointer-events:none}
+.toast.show{opacity:1}
+.loading{text-align:center;padding:40px;color:var(--gray);font-size:13px}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <a href="index.html">지하가<span>.</span></a>
+    <div class="sidebar-label">관리자 패널</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-group">
+      <div class="nav-group-title">메인</div>
+      <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="icon">📊</span><span>대시보드</span></div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">관리</div>
+      <div class="nav-item" onclick="showPage('shops',this)"><span class="icon">🏪</span><span>상점 관리</span></div>
+      <div class="nav-item" onclick="showPage('products',this)"><span class="icon">📦</span><span>상품 관리</span></div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">콘텐츠</div>
+      <div class="nav-item" onclick="showPage('banners',this)"><span class="icon">🖼</span><span>배너 관리</span></div>
+      <div class="nav-item" onclick="showPage('notices',this)"><span class="icon">📢</span><span>공지사항</span></div>
+    </div>
+  </nav>
+  <div class="sidebar-footer">관리자 · admin</div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="pageTitle">대시보드</div>
+    <div class="topbar-right">
+      <span style="font-size:12px;color:var(--gray)" id="todayDate"></span>
+      <a href="index.html"><button class="btn btn-outline btn-sm">사이트 보기 →</button></a>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card dark"><div class="stat-card-label">입점 상점</div><div class="stat-card-value" id="dash-shops">-</div><div class="stat-card-change">운영 중</div></div>
+        <div class="stat-card"><div class="stat-card-label">등록 상품</div><div class="stat-card-value" id="dash-products">-</div><div class="stat-card-change">판매 중</div></div>
+        <div class="stat-card"><div class="stat-card-label">활성 배너</div><div class="stat-card-value" id="dash-banners">-</div><div class="stat-card-change">노출 중</div></div>
+        <div class="stat-card"><div class="stat-card-label">공지사항</div><div class="stat-card-value" id="dash-notices">-</div><div class="stat-card-change">게시 중</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><div class="card-title">최근 등록 상품</div><button class="btn btn-outline btn-sm" onclick="showPage('products',document.querySelector('[onclick*=products]'))">전체 보기</button></div>
+          <div id="recentProducts"><div class="loading">로딩 중...</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">입점 상점 현황</div><button class="btn btn-outline btn-sm" onclick="showPage('shops',document.querySelector('[onclick*=shops]'))">전체 보기</button></div>
+          <div id="recentShops"><div class="loading">로딩 중...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHOPS -->
+    <div class="page" id="page-shops">
+      <div class="search-bar">
+        <input class="search-input" type="text" id="shopSearch" placeholder="상점명 검색..." oninput="filterShops()">
+        <button class="btn btn-accent" onclick="openShopModal()">+ 상점 추가</button>
+      </div>
+      <div class="card"><div id="shopTable"><div class="loading">로딩 중...</div></div></div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="page" id="page-products">
+      <div class="search-bar">
+        <input class="search-input" type="text" id="prodSearch" placeholder="상품명 검색..." oninput="filterProducts()">
+        <select id="prodCatFilter" onchange="filterProducts()" style="max-width:160px">
+          <option value="">전체 카테고리</option>
+          <option>여성의류</option><option>남성의류</option><option>신발</option><option>가방/잡화</option><option>액세서리</option>
+        </select>
+        <button class="btn btn-accent" onclick="openProductModal()">+ 상품 추가</button>
+      </div>
+      <div class="card"><div id="productTable"><div class="loading">로딩 중...</div></div></div>
+    </div>
+
+    <!-- BANNERS -->
+    <div class="page" id="page-banners">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:20px">
+        <button class="btn btn-accent" onclick="openBannerModal()">+ 배너 추가</button>
+      </div>
+      <div class="card"><div id="bannerTable"><div class="loading">로딩 중...</div></div></div>
+    </div>
+
+    <!-- NOTICES -->
+    <div class="page" id="page-notices">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:20px">
+        <button class="btn btn-accent" onclick="openNoticeModal()">+ 공지 작성</button>
+      </div>
+      <div class="card"><div id="noticeTable"><div class="loading">로딩 중...</div></div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 상점 모달 -->
+<div class="modal-overlay" id="modal-shop">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="shopModalTitle">상점 추가</div><button class="modal-close" onclick="closeModal('modal-shop')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="shopId">
+      <div class="form-grid">
+        <div class="form-group"><label>상점명</label><input id="shopName" type="text" placeholder="미소패션"></div>
+        <div class="form-group"><label>대표자</label><input id="shopOwner" type="text" placeholder="박미소"></div>
+        <div class="form-group"><label>위치 (호수)</label><input id="shopLocation" type="text" placeholder="A-12"></div>
+        <div class="form-group"><label>카테고리</label><select id="shopCategory"><option>여성의류</option><option>남성의류</option><option>신발</option><option>가방/잡화</option><option>액세서리</option></select></div>
+        <div class="form-group"><label>연락처</label><input id="shopPhone" type="text" placeholder="010-0000-0000"></div>
+        <div class="form-group"><label>상태</label><select id="shopStatus"><option>운영중</option><option>승인대기</option><option>비활성</option></select></div>
+        <div class="form-group full"><label>상점 소개</label><textarea id="shopDesc" placeholder="상점 소개를 입력하세요"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-shop')">취소</button><button class="btn btn-accent" onclick="saveShop()">저장</button></div>
+  </div>
+</div>
+
+<!-- 상품 모달 -->
+<div class="modal-overlay" id="modal-product">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="prodModalTitle">상품 추가</div><button class="modal-close" onclick="closeModal('modal-product')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="prodId">
+      <div class="form-grid">
+        <div class="form-group full"><label>상품명</label><input id="prodName" type="text" placeholder="린넨 와이드 팬츠"></div>
+        <div class="form-group"><label>상점</label><select id="prodShop"></select></div>
+        <div class="form-group"><label>카테고리</label><select id="prodCategory"><option>여성의류</option><option>남성의류</option><option>신발</option><option>가방/잡화</option><option>액세서리</option></select></div>
+        <div class="form-group"><label>판매가 (원)</label><input id="prodPrice" type="number" placeholder="18000"></div>
+        <div class="form-group"><label>정가 (원)</label><input id="prodOriginalPrice" type="number" placeholder="35000"></div>
+        <div class="form-group"><label>재고</label><input id="prodStock" type="number" placeholder="30"></div>
+        <div class="form-group"><label>이모지</label><input id="prodEmoji" type="text" placeholder="👗"></div>
+        <div class="form-group"><label>세일 여부</label><select id="prodIsSale"><option value="false">세일 없음</option><option value="true">세일 중</option></select></div>
+        <div class="form-group"><label>상태</label><select id="prodStatus"><option>판매중</option><option>품절</option><option>숨김</option></select></div>
+        <div class="form-group full"><label>상품 설명</label><textarea id="prodDesc" placeholder="상품 설명을 입력하세요"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-product')">취소</button><button class="btn btn-accent" onclick="saveProduct()">저장</button></div>
+  </div>
+</div>
+
+<!-- 배너 모달 -->
+<div class="modal-overlay" id="modal-banner">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="bannerModalTitle">배너 추가</div><button class="modal-close" onclick="closeModal('modal-banner')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="bannerId">
+      <div class="form-grid">
+        <div class="form-group full"><label>제목</label><input id="bannerTitle" type="text" placeholder="지하상가의 모든 것을 온라인으로"></div>
+        <div class="form-group full"><label>서브 텍스트</label><textarea id="bannerSubtitle" placeholder="부제목을 입력하세요"></textarea></div>
+        <div class="form-group"><label>버튼 텍스트</label><input id="bannerBtn" type="text" placeholder="쇼핑 시작하기"></div>
+        <div class="form-group"><label>위치</label><select id="bannerPosition"><option>메인 상단</option><option>메인 중단</option><option>하단 띠배너</option></select></div>
+        <div class="form-group"><label>상태</label><select id="bannerActive"><option value="true">활성</option><option value="false">비활성</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-banner')">취소</button><button class="btn btn-accent" onclick="saveBanner()">저장</button></div>
+  </div>
+</div>
+
+<!-- 공지 모달 -->
+<div class="modal-overlay" id="modal-notice">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="noticeModalTitle">공지 작성</div><button class="modal-close" onclick="closeModal('modal-notice')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="noticeId">
+      <div class="form-grid">
+        <div class="form-group full"><label>제목</label><input id="noticeTitle" type="text" placeholder="공지 제목"></div>
+        <div class="form-group"><label>분류</label><select id="noticeCategory"><option>일반</option><option>필수</option><option>이벤트</option></select></div>
+        <div class="form-group"><label>상태</label><select id="noticeActive"><option value="true">공개</option><option value="false">비공개</option></select></div>
+        <div class="form-group full"><label>내용</label><textarea id="noticeContent" placeholder="공지 내용" style="min-height:120px"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-notice')">취소</button><button class="btn btn-accent" onclick="saveNotice()">저장</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://mkvmjqnqfnrtairkgymd.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1rdm1qcW5xZm5ydGFpcmtneW1kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIzNDY5NDksImV4cCI6MjA4NzkyMjk0OX0.T6LfnHhVHf_h0H-5uMGH_8_7ADjF_tmJ9I4P7yfNkd4';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// 날짜
+const d = new Date();
+document.getElementById('todayDate').textContent = `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+
+// 페이지 전환
+const pageTitles = {dashboard:'대시보드',shops:'상점 관리',products:'상품 관리',banners:'배너 관리',notices:'공지사항'};
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el) el.classList.add('active');
+  document.getElementById('pageTitle').textContent = pageTitles[id];
+  if(id==='shops') loadShops();
+  if(id==='products') loadProducts();
+  if(id==='banners') loadBanners();
+  if(id==='notices') loadNotices();
+}
+
+// 토스트
+function toast(msg, err=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = err ? 'var(--accent)' : 'var(--black)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// 모달
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); }));
+
+// ===== 대시보드 =====
+async function loadDashboard() {
+  const [s,p,b,n] = await Promise.all([
+    db.from('shops').select('*',{count:'exact',head:true}).eq('status','운영중'),
+    db.from('products').select('*',{count:'exact',head:true}).eq('status','판매중'),
+    db.from('banners').select('*',{count:'exact',head:true}).eq('is_active',true),
+    db.from('notices').select('*',{count:'exact',head:true}).eq('is_active',true)
+  ]);
+  document.getElementById('dash-shops').textContent = s.count||0;
+  document.getElementById('dash-products').textContent = p.count||0;
+  document.getElementById('dash-banners').textContent = b.count||0;
+  document.getElementById('dash-notices').textContent = n.count||0;
+
+  const {data:prods} = await db.from('products').select('*, shops(name)').order('created_at',{ascending:false}).limit(5);
+  document.getElementById('recentProducts').innerHTML = `
+    <table><thead><tr><th>상품명</th><th>상점</th><th>가격</th><th>상태</th></tr></thead><tbody>
+    ${(prods||[]).map(p=>`<tr><td><strong>${p.name}</strong></td><td>${p.shops?.name||'-'}</td><td>${p.price.toLocaleString()}원</td><td><span class="badge ${p.status==='판매중'?'badge-success':'badge-gray'}">${p.status}</span></td></tr>`).join('')}
+    </tbody></table>`;
+
+  const {data:shops} = await db.from('shops').select('*').order('created_at',{ascending:false}).limit(5);
+  document.getElementById('recentShops').innerHTML = `
+    <table><thead><tr><th>상점명</th><th>위치</th><th>카테고리</th><th>상태</th></tr></thead><tbody>
+    ${(shops||[]).map(s=>`<tr><td><strong>${s.name}</strong></td><td>${s.location||'-'}</td><td>${s.category||'-'}</td><td><span class="badge ${s.status==='운영중'?'badge-success':'badge-warning'}">${s.status}</span></td></tr>`).join('')}
+    </tbody></table>`;
+}
+
+// ===== 상점 =====
+let allShops = [];
+async function loadShops() {
+  const {data} = await db.from('shops').select('*').order('created_at',{ascending:false});
+  allShops = data||[];
+  renderShops(allShops);
+}
+
+function renderShops(shops) {
+  document.getElementById('shopTable').innerHTML = `
+    <table><thead><tr><th>상점명</th><th>대표자</th><th>위치</th><th>카테고리</th><th>상태</th><th>관리</th></tr></thead><tbody>
+    ${shops.map(s=>`<tr>
+      <td><strong>${s.name}</strong></td><td>${s.owner||'-'}</td><td>${s.location||'-'}</td><td>${s.category||'-'}</td>
+      <td><span class="badge ${s.status==='운영중'?'badge-success':s.status==='승인대기'?'badge-warning':'badge-gray'}">${s.status}</span></td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick='editShop(${JSON.stringify(s)})'>수정</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteShop(${s.id})">삭제</button>
+      </td>
+    </tr>`).join('')}
+    </tbody></table>`;
+}
+
+function filterShops() {
+  const q = document.getElementById('shopSearch').value.toLowerCase();
+  renderShops(allShops.filter(s => s.name.toLowerCase().includes(q)));
+}
+
+function openShopModal(clear=true) {
+  document.getElementById('shopModalTitle').textContent = '상점 추가';
+  if(clear) { ['shopId','shopName','shopOwner','shopLocation','shopPhone','shopDesc'].forEach(id=>document.getElementById(id).value=''); document.getElementById('shopStatus').value='운영중'; }
+  openModal('modal-shop');
+}
+
+function editShop(s) {
+  document.getElementById('shopModalTitle').textContent = '상점 수정';
+  document.getElementById('shopId').value = s.id;
+  document.getElementById('shopName').value = s.name;
+  document.getElementById('shopOwner').value = s.owner||'';
+  document.getElementById('shopLocation').value = s.location||'';
+  document.getElementById('shopCategory').value = s.category||'여성의류';
+  document.getElementById('shopPhone').value = s.phone||'';
+  document.getElementById('shopStatus').value = s.status||'운영중';
+  document.getElementById('shopDesc').value = s.description||'';
+  openModal('modal-shop');
+}
+
+async function saveShop() {
+  const id = document.getElementById('shopId').value;
+  const data = {
+    name: document.getElementById('shopName').value,
+    owner: document.getElementById('shopOwner').value,
+    location: document.getElementById('shopLocation').value,
+    category: document.getElementById('shopCategory').value,
+    phone: document.getElementById('shopPhone').value,
+    status: document.getElementById('shopStatus').value,
+    description: document.getElementById('shopDesc').value
+  };
+  if(!data.name) { toast('상점명을 입력하세요', true); return; }
+  const {error} = id ? await db.from('shops').update(data).eq('id',id) : await db.from('shops').insert(data);
+  if(error) { toast('저장 실패: '+error.message, true); return; }
+  toast(id ? '상점이 수정되었습니다' : '상점이 추가되었습니다');
+  closeModal('modal-shop');
+  loadShops();
+  loadDashboard();
+}
+
+async function deleteShop(id) {
+  if(!confirm('정말 삭제하시겠습니까?')) return;
+  await db.from('shops').delete().eq('id',id);
+  toast('삭제되었습니다');
+  loadShops();
+  loadDashboard();
+}
+
+// ===== 상품 =====
+let allProducts = [];
+async function loadProducts() {
+  const {data} = await db.from('products').select('*, shops(name)').order('created_at',{ascending:false});
+  allProducts = data||[];
+  renderProducts(allProducts);
+  // 상점 목록 로드
+  const {data:shops} = await db.from('shops').select('id,name').eq('status','운영중');
+  const sel = document.getElementById('prodShop');
+  sel.innerHTML = (shops||[]).map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+}
+
+function renderProducts(products) {
+  document.getElementById('productTable').innerHTML = `
+    <table><thead><tr><th>상품명</th><th>상점</th><th>카테고리</th><th>가격</th><th>재고</th><th>세일</th><th>상태</th><th>관리</th></tr></thead><tbody>
+    ${products.map(p=>`<tr>
+      <td><strong>${p.emoji||''} ${p.name}</strong></td>
+      <td>${p.shops?.name||'-'}</td><td>${p.category||'-'}</td>
+      <td>${p.price.toLocaleString()}원</td><td>${p.stock||0}</td>
+      <td>${p.is_sale?'<span class="badge badge-danger">세일</span>':'<span class="badge badge-gray">-</span>'}</td>
+      <td><span class="badge ${p.status==='판매중'?'badge-success':p.status==='품절'?'badge-danger':'badge-gray'}">${p.status}</span></td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick='editProduct(${JSON.stringify(p)})'>수정</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">삭제</button>
+      </td>
+    </tr>`).join('')}
+    </tbody></table>`;
+}
+
+function filterProducts() {
+  const q = document.getElementById('prodSearch').value.toLowerCase();
+  const cat = document.getElementById('prodCatFilter').value;
+  renderProducts(allProducts.filter(p => (!q || p.name.toLowerCase().includes(q)) && (!cat || p.category===cat)));
+}
+
+function openProductModal() {
+  document.getElementById('prodModalTitle').textContent = '상품 추가';
+  ['prodId','prodName','prodPrice','prodOriginalPrice','prodStock','prodDesc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('prodEmoji').value='👕';
+  document.getElementById('prodIsSale').value='false';
+  document.getElementById('prodStatus').value='판매중';
+  openModal('modal-product');
+}
+
+function editProduct(p) {
+  document.getElementById('prodModalTitle').textContent = '상품 수정';
+  document.getElementById('prodId').value = p.id;
+  document.getElementById('prodName').value = p.name;
+  document.getElementById('prodPrice').value = p.price;
+  document.getElementById('prodOriginalPrice').value = p.original_price||'';
+  document.getElementById('prodStock').value = p.stock||0;
+  document.getElementById('prodEmoji').value = p.emoji||'👕';
+  document.getElementById('prodCategory').value = p.category||'여성의류';
+  document.getElementById('prodShop').value = p.shop_id||'';
+  document.getElementById('prodIsSale').value = String(p.is_sale);
+  document.getElementById('prodStatus').value = p.status||'판매중';
+  document.getElementById('prodDesc').value = p.description||'';
+  openModal('modal-product');
+}
+
+async function saveProduct() {
+  const id = document.getElementById('prodId').value;
+  const data = {
+    name: document.getElementById('prodName').value,
+    shop_id: document.getElementById('prodShop').value || null,
+    category: document.getElementById('prodCategory').value,
+    price: parseInt(document.getElementById('prodPrice').value)||0,
+    original_price: parseInt(document.getElementById('prodOriginalPrice').value)||null,
+    stock: parseInt(document.getElementById('prodStock').value)||0,
+    emoji: document.getElementById('prodEmoji').value,
+    is_sale: document.getElementById('prodIsSale').value === 'true',
+    status: document.getElementById('prodStatus').value,
+    description: document.getElementById('prodDesc').value
+  };
+  if(!data.name) { toast('상품명을 입력하세요', true); return; }
+  const {error} = id ? await db.from('products').update(data).eq('id',id) : await db.from('products').insert(data);
+  if(error) { toast('저장 실패: '+error.message, true); return; }
+  toast(id ? '상품이 수정되었습니다' : '상품이 추가되었습니다');
+  closeModal('modal-product');
+  loadProducts();
+  loadDashboard();
+}
+
+async function deleteProduct(id) {
+  if(!confirm('정말 삭제하시겠습니까?')) return;
+  await db.from('products').delete().eq('id',id);
+  toast('삭제되었습니다');
+  loadProducts();
+  loadDashboard();
+}
+
+// ===== 배너 =====
+async function loadBanners() {
+  const {data} = await db.from('banners').select('*').order('created_at',{ascending:false});
+  document.getElementById('bannerTable').innerHTML = `
+    <table><thead><tr><th>제목</th><th>위치</th><th>상태</th><th>관리</th></tr></thead><tbody>
+    ${(data||[]).map(b=>`<tr>
+      <td><strong>${b.title}</strong></td><td>${b.position}</td>
+      <td><span class="badge ${b.is_active?'badge-success':'badge-gray'}">${b.is_active?'활성':'비활성'}</span></td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick='editBanner(${JSON.stringify(b)})'>수정</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteBanner(${b.id})">삭제</button>
+      </td>
+    </tr>`).join('')}
+    </tbody></table>`;
+}
+
+function openBannerModal() {
+  document.getElementById('bannerModalTitle').textContent = '배너 추가';
+  ['bannerId','bannerTitle','bannerSubtitle','bannerBtn'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('bannerActive').value='true';
+  openModal('modal-banner');
+}
+
+function editBanner(b) {
+  document.getElementById('bannerModalTitle').textContent = '배너 수정';
+  document.getElementById('bannerId').value = b.id;
+  document.getElementById('bannerTitle').value = b.title;
+  document.getElementById('bannerSubtitle').value = b.subtitle||'';
+  document.getElementById('bannerBtn').value = b.button_text||'';
+  document.getElementById('bannerPosition').value = b.position||'메인 상단';
+  document.getElementById('bannerActive').value = String(b.is_active);
+  openModal('modal-banner');
+}
+
+async function saveBanner() {
+  const id = document.getElementById('bannerId').value;
+  const data = {
+    title: document.getElementById('bannerTitle').value,
+    subtitle: document.getElementById('bannerSubtitle').value,
+    button_text: document.getElementById('bannerBtn').value,
+    position: document.getElementById('bannerPosition').value,
+    is_active: document.getElementById('bannerActive').value === 'true'
+  };
+  if(!data.title) { toast('제목을 입력하세요', true); return; }
+  const {error} = id ? await db.from('banners').update(data).eq('id',id) : await db.from('banners').insert(data);
+  if(error) { toast('저장 실패', true); return; }
+  toast('저장되었습니다');
+  closeModal('modal-banner');
+  loadBanners();
+  loadDashboard();
+}
+
+async function deleteBanner(id) {
+  if(!confirm('삭제하시겠습니까?')) return;
+  await db.from('banners').delete().eq('id',id);
+  toast('삭제되었습니다');
+  loadBanners();
+}
+
+// ===== 공지사항 =====
+async function loadNotices() {
+  const {data} = await db.from('notices').select('*').order('created_at',{ascending:false});
+  document.getElementById('noticeTable').innerHTML = `
+    <table><thead><tr><th>제목</th><th>분류</th><th>상태</th><th>작성일</th><th>관리</th></tr></thead><tbody>
+    ${(data||[]).map(n=>`<tr>
+      <td><strong>${n.title}</strong></td>
+      <td><span class="badge ${n.category==='필수'?'badge-black':n.category==='이벤트'?'badge-warning':'badge-gray'}">${n.category}</span></td>
+      <td><span class="badge ${n.is_active?'badge-success':'badge-gray'}">${n.is_active?'공개':'비공개'}</span></td>
+      <td>${new Date(n.created_at).toLocaleDateString('ko-KR')}</td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick='editNotice(${JSON.stringify(n)})'>수정</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteNotice(${n.id})">삭제</button>
+      </td>
+    </tr>`).join('')}
+    </tbody></table>`;
+}
+
+function openNoticeModal() {
+  document.getElementById('noticeModalTitle').textContent = '공지 작성';
+  ['noticeId','noticeTitle','noticeContent'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('noticeCategory').value='일반';
+  document.getElementById('noticeActive').value='true';
+  openModal('modal-notice');
+}
+
+function editNotice(n) {
+  document.getElementById('noticeModalTitle').textContent = '공지 수정';
+  document.getElementById('noticeId').value = n.id;
+  document.getElementById('noticeTitle').value = n.title;
+  document.getElementById('noticeContent').value = n.content||'';
+  document.getElementById('noticeCategory').value = n.category||'일반';
+  document.getElementById('noticeActive').value = String(n.is_active);
+  openModal('modal-notice');
+}
+
+async function saveNotice() {
+  const id = document.getElementById('noticeId').value;
+  const data = {
+    title: document.getElementById('noticeTitle').value,
+    content: document.getElementById('noticeContent').value,
+    category: document.getElementById('noticeCategory').value,
+    is_active: document.getElementById('noticeActive').value === 'true'
+  };
+  if(!data.title) { toast('제목을 입력하세요', true); return; }
+  const {error} = id ? await db.from('notices').update(data).eq('id',id) : await db.from('notices').insert(data);
+  if(error) { toast('저장 실패', true); return; }
+  toast('저장되었습니다');
+  closeModal('modal-notice');
+  loadNotices();
+  loadDashboard();
+}
+
+async function deleteNotice(id) {
+  if(!confirm('삭제하시겠습니까?')) return;
+  await db.from('notices').delete().eq('id',id);
+  toast('삭제되었습니다');
+  loadNotices();
+}
+
+// 초기 로드
+loadDashboard();
+</script>
+</body>
+</html>

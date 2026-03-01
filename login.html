@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>지하가 · 로그인</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --black:#0e0e0e;--white:#f5f4f0;--accent:#c8401a;--gray:#888;--light:#e8e6e0;--bg:#f0efe9; }
+body { background:var(--bg); color:var(--black); font-family:'Noto Sans KR',sans-serif; font-weight:300; min-height:100vh; display:flex; flex-direction:column; }
+a { text-decoration:none; color:inherit; }
+
+nav { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; justify-content:space-between; align-items:center; padding:20px 40px; background:var(--white); border-bottom:1px solid var(--light); }
+.logo { font-family:'Noto Serif KR',serif; font-size:22px; font-weight:700; }
+.logo span { color:var(--accent); }
+nav ul { display:flex; gap:32px; list-style:none; }
+nav ul a { font-size:13px; transition:color 0.2s; }
+nav ul a:hover { color:var(--accent); }
+.nav-actions { display:flex; gap:16px; align-items:center; }
+.btn-login-nav { font-size:13px; color:var(--accent); font-weight:500; }
+.btn-cart { background:var(--black); color:var(--white); border:none; padding:8px 18px; font-size:12px; font-family:'Noto Sans KR',sans-serif; cursor:pointer; }
+
+.auth-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 100px 20px 60px;
+}
+
+.auth-box {
+  width: 100%;
+  max-width: 440px;
+}
+
+.auth-logo {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.auth-logo a {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.auth-logo a span { color: var(--accent); }
+
+.auth-logo-sub {
+  font-size: 12px;
+  color: var(--gray);
+  margin-top: 6px;
+  letter-spacing: 0.5px;
+}
+
+/* TABS */
+.auth-tabs {
+  display: flex;
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--light);
+}
+
+.auth-tab {
+  flex: 1;
+  text-align: center;
+  padding: 14px;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--gray);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all 0.2s;
+}
+.auth-tab.active { color: var(--black); border-bottom-color: var(--black); font-weight: 500; }
+
+.auth-form { display: none; }
+.auth-form.active { display: block; }
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gray);
+  margin-bottom: 8px;
+}
+
+input {
+  width: 100%;
+  border: 1px solid var(--light);
+  background: var(--white);
+  padding: 13px 16px;
+  font-size: 14px;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 300;
+  color: var(--black);
+  outline: none;
+  transition: border-color 0.2s;
+}
+input:focus { border-color: var(--black); }
+
+.forgot-link {
+  display: block;
+  text-align: right;
+  font-size: 12px;
+  color: var(--gray);
+  margin-top: 8px;
+  transition: color 0.2s;
+}
+.forgot-link:hover { color: var(--black); }
+
+.btn-submit {
+  width: 100%;
+  background: var(--black);
+  color: var(--white);
+  border: none;
+  padding: 16px;
+  font-size: 14px;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  margin-top: 24px;
+  transition: background 0.2s;
+}
+.btn-submit:hover { background: var(--accent); }
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 24px 0;
+}
+.divider::before, .divider::after { content:''; flex:1; height:1px; background:var(--light); }
+.divider span { font-size: 12px; color: var(--gray); white-space: nowrap; }
+
+.social-btns { display: flex; flex-direction: column; gap: 10px; }
+.social-btn {
+  width: 100%;
+  border: 1px solid var(--light);
+  background: var(--white);
+  padding: 13px;
+  font-size: 13px;
+  font-family: 'Noto Sans KR', sans-serif;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: background 0.2s;
+}
+.social-btn:hover { background: var(--bg); }
+.social-btn.kakao { background: #FEE500; border-color: #FEE500; }
+.social-btn.kakao:hover { background: #f0d800; }
+.social-btn.naver { background: #03C75A; border-color: #03C75A; color: white; }
+.social-btn.naver:hover { background: #02b04e; }
+
+/* AGREE */
+.agree-section { margin-top: 20px; }
+.agree-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  font-size: 13px;
+  border-bottom: 1px solid var(--light);
+}
+.agree-item:last-child { border-bottom: none; }
+.agree-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--black); flex-shrink: 0; }
+.agree-required { color: var(--accent); font-size: 11px; margin-left: 4px; }
+.agree-detail { margin-left: auto; font-size: 11px; color: var(--gray); }
+
+footer { background:var(--black); color:#555; padding:40px 40px 32px; }
+.footer-bottom { display:flex; justify-content:space-between; font-size:12px; }
+
+@media (max-width: 600px) {
+  nav { padding: 16px 20px; }
+  nav ul { display: none; }
+  .auth-wrap { padding: 90px 20px 40px; }
+}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="logo">지하가<span>.</span></a>
+  <ul>
+    <li><a href="products.html">전체 상품</a></li>
+    <li><a href="#">상가 목록</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="login.html" class="btn-login-nav">로그인</a>
+    <a href="cart.html"><button class="btn-cart">장바구니 0</button></a>
+  </div>
+</nav>
+
+<div class="auth-wrap">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <a href="index.html">지하가<span>.</span></a>
+      <p class="auth-logo-sub">대전 중앙로 지하상가 온라인몰</p>
+    </div>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="showAuth('login', this)">로그인</div>
+      <div class="auth-tab" onclick="showAuth('signup', this)">회원가입</div>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="auth-form active" id="auth-login">
+      <div class="form-group">
+        <label>이메일</label>
+        <input type="email" placeholder="email@example.com">
+      </div>
+      <div class="form-group">
+        <label>비밀번호</label>
+        <input type="password" placeholder="비밀번호 입력">
+        <a class="forgot-link" href="#">비밀번호를 잊으셨나요?</a>
+      </div>
+      <a href="mypage.html">
+        <button class="btn-submit">로그인</button>
+      </a>
+
+      <div class="divider"><span>또는 소셜 계정으로</span></div>
+
+      <div class="social-btns">
+        <button class="social-btn kakao">
+          <span>💬</span> 카카오로 로그인
+        </button>
+        <button class="social-btn naver">
+          <span style="font-weight:700;font-size:14px;">N</span> 네이버로 로그인
+        </button>
+      </div>
+    </div>
+
+    <!-- SIGNUP -->
+    <div class="auth-form" id="auth-signup">
+      <div class="form-group">
+        <label>이름</label>
+        <input type="text" placeholder="이름 입력">
+      </div>
+      <div class="form-group">
+        <label>이메일</label>
+        <input type="email" placeholder="email@example.com">
+      </div>
+      <div class="form-group">
+        <label>비밀번호</label>
+        <input type="password" placeholder="8자 이상 영문+숫자+특수문자">
+      </div>
+      <div class="form-group">
+        <label>비밀번호 확인</label>
+        <input type="password" placeholder="비밀번호 재입력">
+      </div>
+      <div class="form-group">
+        <label>연락처 (선택)</label>
+        <input type="tel" placeholder="010-0000-0000">
+      </div>
+
+      <div class="agree-section">
+        <div class="agree-item">
+          <input type="checkbox" id="agreeAll">
+          <label for="agreeAll" style="font-size:13px;text-transform:none;letter-spacing:0;margin:0;cursor:pointer;font-weight:500;">전체 동의</label>
+        </div>
+        <div class="agree-item">
+          <input type="checkbox">
+          <span>이용약관 동의 <span class="agree-required">필수</span></span>
+          <a href="#" class="agree-detail">보기</a>
+        </div>
+        <div class="agree-item">
+          <input type="checkbox">
+          <span>개인정보 처리방침 동의 <span class="agree-required">필수</span></span>
+          <a href="#" class="agree-detail">보기</a>
+        </div>
+        <div class="agree-item">
+          <input type="checkbox">
+          <span>마케팅 수신 동의 <span style="font-size:11px;color:var(--gray);">선택</span></span>
+          <a href="#" class="agree-detail">보기</a>
+        </div>
+      </div>
+
+      <button class="btn-submit">회원가입</button>
+
+      <div class="divider"><span>또는 소셜 계정으로</span></div>
+      <div class="social-btns">
+        <button class="social-btn kakao"><span>💬</span> 카카오로 가입</button>
+        <button class="social-btn naver"><span style="font-weight:700;font-size:14px;">N</span> 네이버로 가입</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-bottom"><span>© 2025 지하가. All rights reserved.</span><span>대전광역시 중구 중앙로 지하상가</span></div>
+</footer>
+
+<script>
+function showAuth(id, tab) {
+  document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('auth-' + id).classList.add('active');
+  tab.classList.add('active');
+}
+document.getElementById('agreeAll').addEventListener('change', function() {
+  document.querySelectorAll('.agree-section input[type="checkbox"]').forEach(c => c.checked = this.checked);
+});
+</script>
+</body>
+</html>

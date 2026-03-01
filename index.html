@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>지하가 — 대전 중앙로 지하상가</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --black:#0e0e0e;--white:#f5f4f0;--accent:#c8401a;--gray:#888;--light:#e8e6e0;--bg:#f0efe9; }
+  html { scroll-behavior: smooth; }
+  body { background:var(--white); color:var(--black); font-family:'Noto Sans KR',sans-serif; font-weight:300; overflow-x:hidden; }
+  a { text-decoration:none; color:inherit; }
+  nav { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; justify-content:space-between; align-items:center; padding:20px 40px; background:var(--white); border-bottom:1px solid var(--light); }
+  .logo { font-family:'Noto Serif KR',serif; font-size:22px; font-weight:700; }
+  .logo span { color:var(--accent); }
+  nav ul { display:flex; gap:32px; list-style:none; }
+  nav ul a { font-size:13px; transition:color 0.2s; }
+  nav ul a:hover { color:var(--accent); }
+  .nav-actions { display:flex; gap:16px; align-items:center; }
+  .btn-login { font-size:13px; color:var(--gray); transition:color 0.2s; }
+  .btn-cart { background:var(--black); color:var(--white); border:none; padding:8px 18px; font-size:12px; font-family:'Noto Sans KR',sans-serif; cursor:pointer; transition:background 0.2s; }
+  .btn-cart:hover { background:var(--accent); }
+  .hero { margin-top:61px; min-height:90vh; display:grid; grid-template-columns:1fr 1fr; }
+  .hero-left { background:var(--black); display:flex; flex-direction:column; justify-content:center; padding:80px 60px; position:relative; overflow:hidden; }
+  .hero-left::before { content:''; position:absolute; top:-100px; left:-100px; width:400px; height:400px; background:radial-gradient(circle, rgba(200,64,26,0.15), transparent 70%); pointer-events:none; }
+  .hero-tag { font-size:11px; letter-spacing:3px; color:var(--accent); text-transform:uppercase; margin-bottom:32px; opacity:0; animation:fadeUp 0.8s 0.2s forwards; }
+  .hero-title { font-family:'Noto Serif KR',serif; font-size:clamp(36px,5vw,64px); font-weight:700; color:var(--white); line-height:1.2; margin-bottom:24px; opacity:0; animation:fadeUp 0.8s 0.4s forwards; }
+  .hero-title em { color:var(--accent); font-style:normal; }
+  .hero-desc { font-size:14px; color:#aaa; line-height:1.8; max-width:380px; margin-bottom:48px; opacity:0; animation:fadeUp 0.8s 0.6s forwards; }
+  .hero-cta { display:flex; gap:16px; opacity:0; animation:fadeUp 0.8s 0.8s forwards; }
+  .btn-primary { background:var(--accent); color:var(--white); border:none; padding:14px 32px; font-size:13px; font-family:'Noto Sans KR',sans-serif; cursor:pointer; transition:opacity 0.2s; }
+  .btn-primary:hover { opacity:0.85; }
+  .btn-outline-hero { background:transparent; color:var(--white); border:1px solid rgba(255,255,255,0.3); padding:14px 32px; font-size:13px; font-family:'Noto Sans KR',sans-serif; cursor:pointer; transition:border-color 0.2s; }
+  .btn-outline-hero:hover { border-color:var(--white); }
+  .hero-stats { position:absolute; bottom:48px; left:60px; display:flex; gap:40px; opacity:0; animation:fadeUp 0.8s 1s forwards; }
+  .stat-num { font-family:'Noto Serif KR',serif; font-size:28px; font-weight:700; color:var(--white); }
+  .stat-label { font-size:11px; color:#666; letter-spacing:1px; margin-top:4px; }
+  .hero-right { background:var(--light); overflow:hidden; }
+  .hero-image-grid { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; height:100%; gap:2px; }
+  .hero-img-item { background:#d0cdc6; position:relative; display:flex; align-items:flex-end; padding:16px; }
+  .hero-img-item:first-child { grid-column:span 2; background:#c5c2ba; min-height:240px; }
+  .hero-img-item .img-placeholder { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:40px; opacity:0.3; }
+  .img-badge { position:relative; z-index:1; background:var(--white); padding:6px 12px; font-size:11px; font-weight:500; }
+  .img-badge span { color:var(--accent); margin-right:4px; }
+  .marquee-wrap { background:var(--black); overflow:hidden; padding:14px 0; }
+  .marquee-track { display:flex; gap:48px; white-space:nowrap; animation:marquee 20s linear infinite; }
+  .marquee-item { font-size:12px; letter-spacing:2px; color:#555; text-transform:uppercase; flex-shrink:0; }
+  .marquee-item.accent { color:var(--accent); }
+  @keyframes marquee { from{transform:translateX(0)}to{transform:translateX(-50%)} }
+  section { padding:80px 40px; }
+  .section-header { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:48px; }
+  .section-title { font-family:'Noto Serif KR',serif; font-size:28px; font-weight:700; }
+  .section-tag { font-size:11px; letter-spacing:2px; color:var(--accent); text-transform:uppercase; display:block; margin-bottom:8px; }
+  .section-link { font-size:12px; color:var(--gray); border-bottom:1px solid var(--light); padding-bottom:2px; transition:color 0.2s; }
+  .section-link:hover { color:var(--black); }
+  .cat-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:16px; }
+  .cat-item { background:var(--light); aspect-ratio:3/4; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding:20px 16px; cursor:pointer; transition:background 0.2s; }
+  .cat-item:hover { background:#dedad2; }
+  .cat-item:first-child { background:var(--black); }
+  .cat-item:first-child .cat-name { color:var(--white); }
+  .cat-item:first-child .cat-count { color:#666; }
+  .cat-icon { font-size:36px; margin-bottom:12px; }
+  .cat-name { font-size:13px; font-weight:500; }
+  .cat-count { font-size:11px; color:var(--gray); margin-top:4px; }
+  .product-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:24px; }
+  .product-card { cursor:pointer; display:block; }
+  .product-img { background:var(--light); aspect-ratio:3/4; position:relative; overflow:hidden; margin-bottom:14px; display:flex; align-items:center; justify-content:center; font-size:48px; transition:transform 0.3s; }
+  .product-card:hover .product-img { transform:scale(0.98); }
+  .product-badge { position:absolute; top:12px; left:12px; background:var(--accent); color:var(--white); font-size:10px; padding:4px 8px; }
+  .product-store { font-size:10px; color:var(--gray); letter-spacing:1px; text-transform:uppercase; margin-bottom:4px; }
+  .product-name { font-size:14px; margin-bottom:8px; line-height:1.4; }
+  .product-price { display:flex; align-items:center; gap:8px; }
+  .price-current { font-family:'Noto Serif KR',serif; font-size:16px; font-weight:700; }
+  .price-original { font-size:12px; color:var(--gray); text-decoration:line-through; }
+  .features { background:var(--black); color:var(--white); }
+  .features .section-title { color:var(--white); }
+  .feature-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; margin-top:48px; }
+  .feature-item { background:#161616; padding:48px 40px; transition:background 0.2s; }
+  .feature-item:hover { background:#1e1e1e; }
+  .feature-num { font-family:'Noto Serif KR',serif; font-size:48px; font-weight:700; color:rgba(255,255,255,0.06); margin-bottom:24px; display:block; }
+  .feature-icon { font-size:28px; margin-bottom:20px; display:block; }
+  .feature-title { font-size:16px; font-weight:500; margin-bottom:12px; }
+  .feature-desc { font-size:13px; color:#666; line-height:1.8; }
+  .shop-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; }
+  .shop-card { background:var(--light); padding:40px 32px; cursor:pointer; transition:background 0.2s; position:relative; }
+  .shop-card:hover { background:#dedad2; }
+  .shop-card.featured { background:var(--black); color:var(--white); grid-column:span 2; }
+  .shop-number { font-family:'Noto Serif KR',serif; font-size:48px; font-weight:700; color:rgba(0,0,0,0.06); position:absolute; top:24px; right:24px; }
+  .shop-card.featured .shop-number { color:rgba(255,255,255,0.06); }
+  .shop-tag { font-size:10px; letter-spacing:2px; color:var(--accent); text-transform:uppercase; margin-bottom:12px; display:block; }
+  .shop-name { font-family:'Noto Serif KR',serif; font-size:22px; font-weight:700; margin-bottom:8px; }
+  .shop-card.featured .shop-name { color:var(--white); }
+  .shop-desc { font-size:13px; color:var(--gray); line-height:1.7; }
+  .shop-card.featured .shop-desc { color:#666; }
+  .main-banner { background:var(--accent); color:var(--white); padding:60px 40px; display:flex; justify-content:space-between; align-items:center; }
+  .banner-title { font-family:'Noto Serif KR',serif; font-size:32px; font-weight:700; line-height:1.3; }
+  .banner-title small { display:block; font-family:'Noto Sans KR',sans-serif; font-size:13px; font-weight:300; opacity:0.7; margin-bottom:8px; }
+  .btn-white { background:var(--white); color:var(--accent); border:none; padding:14px 32px; font-size:13px; font-family:'Noto Sans KR',sans-serif; font-weight:500; cursor:pointer; flex-shrink:0; transition:opacity 0.2s; }
+  .btn-white:hover { opacity:0.9; }
+  .loading { text-align:center; padding:40px; color:var(--gray); font-size:13px; }
+  footer { background:var(--black); color:#555; padding:60px 40px 40px; }
+  .footer-top { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:48px; padding-bottom:48px; border-bottom:1px solid #1e1e1e; margin-bottom:32px; }
+  .footer-brand .logo { display:block; margin-bottom:16px; color:var(--white); }
+  .footer-desc { font-size:13px; line-height:1.8; max-width:280px; }
+  .footer-col h4 { font-size:11px; letter-spacing:2px; color:var(--white); text-transform:uppercase; margin-bottom:20px; }
+  .footer-col ul { list-style:none; }
+  .footer-col ul li { margin-bottom:12px; }
+  .footer-col ul a { font-size:13px; color:#555; transition:color 0.2s; }
+  .footer-col ul a:hover { color:var(--white); }
+  .footer-bottom { display:flex; justify-content:space-between; font-size:12px; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)} }
+  @media(max-width:768px){nav{padding:16px 20px}nav ul{display:none}.hero{grid-template-columns:1fr;min-height:auto}.hero-left{padding:48px 24px;min-height:60vh}.hero-stats{position:relative;bottom:auto;left:auto;margin-top:40px}.hero-right{height:240px}section{padding:60px 20px}.cat-grid{grid-template-columns:repeat(3,1fr);gap:8px}.product-grid{grid-template-columns:repeat(2,1fr);gap:16px}.feature-grid{grid-template-columns:1fr}.shop-grid{grid-template-columns:1fr}.shop-card.featured{grid-column:span 1}.main-banner{flex-direction:column;gap:24px;text-align:center}.footer-top{grid-template-columns:1fr 1fr;gap:32px}.footer-bottom{flex-direction:column;gap:12px;text-align:center}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">지하가<span>.</span></a>
+  <ul>
+    <li><a href="products.html">전체 상품</a></li>
+    <li><a href="#">상가 목록</a></li>
+    <li><a href="#">이벤트</a></li>
+    <li><a href="#">공지사항</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="login.html" class="btn-login">로그인</a>
+    <a href="cart.html"><button class="btn-cart">장바구니 0</button></a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-left">
+    <span class="hero-tag">대전 중앙로 지하상가 공식 온라인몰</span>
+    <h1 class="hero-title" id="heroTitle">지하상가의<br>모든 것을<br><em>온라인으로</em></h1>
+    <p class="hero-desc" id="heroDesc">직접 가지 않아도 괜찮아요.<br>중앙로 지하상가의 저렴하고 다양한 상품을<br>지금 바로 집에서 만나보세요.</p>
+    <div class="hero-cta">
+      <a href="products.html"><button class="btn-primary">쇼핑 시작하기</button></a>
+      <button class="btn-outline-hero">상가 둘러보기</button>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-num" id="shopCount">-</div><div class="stat-label">입점 상점</div></div>
+      <div><div class="stat-num" id="productCount">-</div><div class="stat-label">등록 상품</div></div>
+      <div><div class="stat-num">당일</div><div class="stat-label">출고 가능</div></div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-image-grid">
+      <div class="hero-img-item"><div class="img-placeholder">👕</div><span class="img-badge"><span>NEW</span> 신상 의류</span></div>
+      <div class="hero-img-item"><div class="img-placeholder">👜</div><span class="img-badge"><span>-30%</span> 가방</span></div>
+      <div class="hero-img-item"><div class="img-placeholder">💍</div><span class="img-badge"><span>인기</span> 액세서리</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">대전 중앙로 지하상가</span><span class="marquee-item accent">·</span><span class="marquee-item">의류</span><span class="marquee-item accent">·</span><span class="marquee-item">잡화</span><span class="marquee-item accent">·</span><span class="marquee-item">액세서리</span><span class="marquee-item accent">·</span><span class="marquee-item">신발</span><span class="marquee-item accent">·</span><span class="marquee-item">가방</span><span class="marquee-item accent">·</span><span class="marquee-item">당일 출고</span><span class="marquee-item accent">·</span><span class="marquee-item">전국 배송</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">대전 중앙로 지하상가</span><span class="marquee-item accent">·</span><span class="marquee-item">의류</span><span class="marquee-item accent">·</span><span class="marquee-item">잡화</span><span class="marquee-item accent">·</span><span class="marquee-item">액세서리</span><span class="marquee-item accent">·</span><span class="marquee-item">신발</span><span class="marquee-item accent">·</span><span class="marquee-item">가방</span><span class="marquee-item accent">·</span><span class="marquee-item">당일 출고</span><span class="marquee-item accent">·</span><span class="marquee-item">전국 배송</span><span class="marquee-item accent">·</span>
+  </div>
+</div>
+
+<section>
+  <div class="section-header">
+    <div><span class="section-tag">Categories</span><h2 class="section-title">카테고리</h2></div>
+    <a href="products.html" class="section-link">전체 보기 →</a>
+  </div>
+  <div class="cat-grid">
+    <div class="cat-item" onclick="location.href='products.html?cat=여성의류'"><div class="cat-icon">👗</div><div class="cat-name">여성의류</div><div class="cat-count" id="cnt-women">-</div></div>
+    <div class="cat-item" onclick="location.href='products.html?cat=남성의류'"><div class="cat-icon">👔</div><div class="cat-name">남성의류</div><div class="cat-count" id="cnt-men">-</div></div>
+    <div class="cat-item" onclick="location.href='products.html?cat=신발'"><div class="cat-icon">👟</div><div class="cat-name">신발</div><div class="cat-count" id="cnt-shoes">-</div></div>
+    <div class="cat-item" onclick="location.href='products.html?cat=가방/잡화'"><div class="cat-icon">👜</div><div class="cat-name">가방/잡화</div><div class="cat-count" id="cnt-bag">-</div></div>
+    <div class="cat-item" onclick="location.href='products.html?cat=액세서리'"><div class="cat-icon">💍</div><div class="cat-name">액세서리</div><div class="cat-count" id="cnt-acc">-</div></div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="section-header">
+    <div><span class="section-tag">Best Sellers</span><h2 class="section-title">인기 상품</h2></div>
+    <a href="products.html" class="section-link">전체 보기 →</a>
+  </div>
+  <div class="product-grid" id="productGrid"><div class="loading">상품 불러오는 중...</div></div>
+</section>
+
+<section class="features">
+  <div><span class="section-tag">Why 지하가</span><h2 class="section-title">왜 지하가인가요</h2></div>
+  <div class="feature-grid">
+    <div class="feature-item"><span class="feature-num">01</span><span class="feature-icon">💰</span><div class="feature-title">오프라인 그대로의 가격</div><p class="feature-desc">중간 유통 없이 상인에게 직접 구매하는 구조로, 최대 50% 저렴합니다.</p></div>
+    <div class="feature-item"><span class="feature-num">02</span><span class="feature-icon">🚚</span><div class="feature-title">당일 출고, 전국 배송</div><p class="feature-desc">오전 주문은 당일 출고. 전국 어디든 1~2일 내 도착합니다.</p></div>
+    <div class="feature-item"><span class="feature-num">03</span><span class="feature-icon">🏪</span><div class="feature-title">검증된 상인들</div><p class="feature-desc">오랜 시간 중앙로에서 영업해온 상인들. 직접 만나볼 수도 있어요.</p></div>
+  </div>
+</section>
+
+<section style="background:var(--white);padding-top:80px">
+  <div class="section-header">
+    <div><span class="section-tag">Stores</span><h2 class="section-title">입점 상점</h2></div>
+  </div>
+  <div class="shop-grid" id="shopGrid"><div class="loading">상점 불러오는 중...</div></div>
+</section>
+
+<div class="main-banner">
+  <div class="banner-title"><small>For Sellers · 상인 여러분께</small>지금 바로 입점하고<br>온라인으로 더 많이 파세요</div>
+  <button class="btn-white">입점 문의하기 →</button>
+</div>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand"><a href="index.html" class="logo">지하가<span>.</span></a><p class="footer-desc">대전 중앙로 지하상가 상인들과 전국 소비자를 연결하는 온라인 플랫폼입니다.</p></div>
+    <div class="footer-col"><h4>쇼핑</h4><ul><li><a href="products.html">전체 상품</a></li><li><a href="#">신상품</a></li><li><a href="#">베스트</a></li></ul></div>
+    <div class="footer-col"><h4>상가</h4><ul><li><a href="#">상가 목록</a></li><li><a href="#">입점 안내</a></li></ul></div>
+    <div class="footer-col"><h4>고객센터</h4><ul><li><a href="#">공지사항</a></li><li><a href="#">FAQ</a></li><li><a href="#">배송 안내</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><span>© 2025 지하가. All rights reserved.</span><span>대전광역시 중구 중앙로 지하상가</span></div>
+</footer>
+
+<script>
+const SUPABASE_URL = 'https://mkvmjqnqfnrtairkgymd.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1rdm1qcW5xZm5ydGFpcmtneW1kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIzNDY5NDksImV4cCI6MjA4NzkyMjk0OX0.T6LfnHhVHf_h0H-5uMGH_8_7ADjF_tmJ9I4P7yfNkd4';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function productCard(p) {
+  const shopLabel = p.shops ? `${p.shops.location} · ${p.shops.name}` : '';
+  const discount = p.original_price ? Math.round((1 - p.price / p.original_price) * 100) : 0;
+  return `<a href="product-detail.html?id=${p.id}" class="product-card">
+    <div class="product-img">
+      ${p.is_sale ? '<span class="product-badge">SALE</span>' : ''}
+      ${p.emoji || '👕'}
+    </div>
+    <div class="product-store">${shopLabel}</div>
+    <div class="product-name">${p.name}</div>
+    <div class="product-price">
+      <span class="price-current">${p.price.toLocaleString()}원</span>
+      ${p.original_price ? `<span class="price-original">${p.original_price.toLocaleString()}원</span>` : ''}
+      ${discount > 0 ? `<span style="font-size:11px;color:var(--accent)">-${discount}%</span>` : ''}
+    </div>
+  </a>`;
+}
+
+async function loadAll() {
+  // 통계
+  const [{ count: sc }, { count: pc }] = await Promise.all([
+    db.from('shops').select('*', { count:'exact', head:true }).eq('status','운영중'),
+    db.from('products').select('*', { count:'exact', head:true })
+  ]);
+  document.getElementById('shopCount').textContent = (sc||0) + '+';
+  document.getElementById('productCount').textContent = (pc||0).toLocaleString() + '+';
+
+  // 카테고리 카운트
+  const { data: allP } = await db.from('products').select('category');
+  if (allP) {
+    const m = {};
+    allP.forEach(p => m[p.category] = (m[p.category]||0)+1);
+    document.getElementById('cnt-women').textContent = (m['여성의류']||0)+'개';
+    document.getElementById('cnt-men').textContent = (m['남성의류']||0)+'개';
+    document.getElementById('cnt-shoes').textContent = (m['신발']||0)+'개';
+    document.getElementById('cnt-bag').textContent = (m['가방/잡화']||0)+'개';
+    document.getElementById('cnt-acc').textContent = (m['액세서리']||0)+'개';
+  }
+
+  // 상품
+  const { data: prods } = await db.from('products').select('*, shops(name, location)').eq('status','판매중').limit(4);
+  const grid = document.getElementById('productGrid');
+  grid.innerHTML = prods && prods.length ? prods.map(productCard).join('') : '<div class="loading">등록된 상품이 없습니다.</div>';
+
+  // 상점
+  const { data: shops } = await db.from('shops').select('*').eq('status','운영중').limit(4);
+  const sg = document.getElementById('shopGrid');
+  if (shops && shops.length) {
+    sg.innerHTML = shops.map((s,i) => `
+      <div class="shop-card ${i===0?'featured':''}">
+        <span class="shop-number">0${i+1}</span>
+        <span class="shop-tag">${s.category}</span>
+        <h3 class="shop-name">${s.name}</h3>
+        <p class="shop-desc">${s.description||''}</p>
+      </div>`).join('');
+  }
+
+  // 히어로 배너
+  const { data: banners } = await db.from('banners').select('*').eq('is_active',true).eq('position','메인 상단').limit(1);
+  if (banners && banners[0]) {
+    if (banners[0].subtitle) document.getElementById('heroDesc').textContent = banners[0].subtitle;
+  }
+}
+
+loadAll();
+</script>
+</body>
+</html>

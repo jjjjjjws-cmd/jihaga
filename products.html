@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>지하가 · 전체 상품</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --black:#0e0e0e;--white:#f5f4f0;--accent:#c8401a;--gray:#888;--light:#e8e6e0;--bg:#f0efe9; }
+html { scroll-behavior: smooth; }
+body { background: var(--white); color: var(--black); font-family: 'Noto Sans KR', sans-serif; font-weight: 300; overflow-x: hidden; }
+a { text-decoration: none; color: inherit; }
+
+nav { position: fixed; top:0; left:0; right:0; z-index:100; display:flex; justify-content:space-between; align-items:center; padding:20px 40px; background:var(--white); border-bottom:1px solid var(--light); }
+.logo { font-family:'Noto Serif KR',serif; font-size:22px; font-weight:700; }
+.logo span { color:var(--accent); }
+nav ul { display:flex; gap:32px; list-style:none; }
+nav ul a { font-size:13px; font-weight:400; letter-spacing:0.5px; transition:color 0.2s; }
+nav ul a:hover, nav ul a.active { color:var(--accent); }
+.nav-actions { display:flex; gap:16px; align-items:center; }
+.btn-login { font-size:13px; color:var(--gray); transition:color 0.2s; }
+.btn-cart { background:var(--black); color:var(--white); border:none; padding:8px 18px; font-size:12px; font-family:'Noto Sans KR',sans-serif; cursor:pointer; transition:background 0.2s; }
+.btn-cart:hover { background:var(--accent); }
+
+.page-hero {
+  margin-top: 61px;
+  background: var(--black);
+  padding: 48px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.page-hero-title { font-family:'Noto Serif KR',serif; font-size:36px; font-weight:700; color:var(--white); }
+.page-hero-tag { font-size:11px; letter-spacing:3px; color:var(--accent); text-transform:uppercase; margin-bottom:12px; display:block; }
+.page-hero-count { font-size:13px; color:#555; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 0;
+  padding: 0;
+  align-items: start;
+}
+
+/* SIDEBAR */
+.filter-sidebar {
+  padding: 32px 24px;
+  border-right: 1px solid var(--light);
+  position: sticky;
+  top: 61px;
+  height: calc(100vh - 61px);
+  overflow-y: auto;
+}
+
+.filter-title {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gray);
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--light);
+}
+
+.filter-group { margin-bottom: 28px; }
+.filter-group-name { font-size: 12px; font-weight: 500; letter-spacing: 0.5px; margin-bottom: 12px; }
+
+.filter-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 0;
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.filter-item:hover { color: var(--accent); }
+.filter-item.active { color: var(--accent); font-weight: 500; }
+.filter-item.active::after { content: '✓'; font-size: 11px; }
+
+.filter-count { font-size: 11px; color: var(--gray); }
+
+.price-range { display: flex; gap: 8px; align-items: center; }
+.price-input {
+  flex: 1; border: 1px solid var(--light); background: var(--bg);
+  padding: 8px 10px; font-size: 12px; font-family: 'Noto Sans KR', sans-serif;
+  outline: none;
+}
+.price-input:focus { border-color: var(--black); }
+.price-sep { font-size: 12px; color: var(--gray); }
+
+/* PRODUCTS AREA */
+.products-area { padding: 24px 32px; }
+
+.products-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--light);
+}
+
+.toolbar-left { display: flex; gap: 8px; }
+
+.tag-btn {
+  background: transparent;
+  border: 1px solid var(--light);
+  padding: 6px 14px;
+  font-size: 12px;
+  font-family: 'Noto Sans KR', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--black);
+}
+.tag-btn:hover, .tag-btn.active { background: var(--black); color: var(--white); border-color: var(--black); }
+
+.sort-select {
+  border: 1px solid var(--light);
+  background: var(--white);
+  padding: 7px 14px;
+  font-size: 12px;
+  font-family: 'Noto Sans KR', sans-serif;
+  outline: none;
+  cursor: pointer;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.product-card { cursor: pointer; }
+
+.product-img {
+  background: var(--bg);
+  aspect-ratio: 3/4;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 52px;
+  transition: transform 0.3s;
+}
+.product-card:hover .product-img { transform: scale(0.98); }
+
+.product-badges { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 4px; }
+.badge { display: inline-block; padding: 3px 8px; font-size: 10px; font-weight: 500; letter-spacing: 0.3px; }
+.badge-accent { background: var(--accent); color: var(--white); }
+.badge-black { background: var(--black); color: var(--white); }
+
+.product-store { font-size: 10px; color: var(--gray); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+.product-name { font-size: 14px; font-weight: 400; margin-bottom: 8px; line-height: 1.4; }
+.product-price { display: flex; align-items: center; gap: 8px; }
+.price-current { font-family: 'Noto Serif KR', serif; font-size: 16px; font-weight: 700; }
+.price-original { font-size: 12px; color: var(--gray); text-decoration: line-through; }
+.price-rate { font-size: 11px; color: var(--accent); font-weight: 500; }
+
+.wishlist-btn {
+  position: absolute;
+  top: 12px; right: 12px;
+  background: var(--white);
+  border: none;
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.product-card:hover .wishlist-btn { opacity: 1; }
+
+/* PAGINATION */
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 40px 0;
+}
+.page-btn {
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--light);
+  background: var(--white);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.page-btn:hover, .page-btn.active { background: var(--black); color: var(--white); border-color: var(--black); }
+
+/* FOOTER */
+footer { background:var(--black); color:#555; padding:60px 40px 40px; }
+.footer-top { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:48px; padding-bottom:48px; border-bottom:1px solid #1e1e1e; margin-bottom:32px; }
+.footer-brand .logo { display:block; margin-bottom:16px; color:var(--white); }
+.footer-desc { font-size:13px; line-height:1.8; max-width:280px; }
+.footer-col h4 { font-size:11px; letter-spacing:2px; color:var(--white); text-transform:uppercase; margin-bottom:20px; }
+.footer-col ul { list-style:none; }
+.footer-col ul li { margin-bottom:12px; }
+.footer-col ul a { font-size:13px; color:#555; transition:color 0.2s; }
+.footer-col ul a:hover { color:var(--white); }
+.footer-bottom { display:flex; justify-content:space-between; align-items:center; font-size:12px; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .filter-sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--light); display: flex; flex-wrap: wrap; gap: 16px; }
+  .filter-group { margin-bottom: 0; }
+  .product-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+}
+@media (max-width: 600px) {
+  nav { padding: 16px 20px; }
+  nav ul { display: none; }
+  .page-hero { padding: 32px 20px; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .products-area { padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">지하가<span>.</span></a>
+  <ul>
+    <li><a href="products.html" class="active">전체 상품</a></li>
+    <li><a href="#">상가 목록</a></li>
+    <li><a href="#">이벤트</a></li>
+    <li><a href="#">공지사항</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="login.html" class="btn-login">로그인</a>
+    <a href="cart.html"><button class="btn-cart">장바구니 0</button></a>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div>
+    <span class="page-hero-tag">All Products</span>
+    <h1 class="page-hero-title">전체 상품</h1>
+  </div>
+  <span class="page-hero-count">총 1,204개 상품</span>
+</div>
+
+<div class="layout">
+  <!-- FILTER SIDEBAR -->
+  <aside class="filter-sidebar">
+    <div class="filter-title">필터</div>
+
+    <div class="filter-group">
+      <div class="filter-group-name">카테고리</div>
+      <div class="filter-item active">전체 <span class="filter-count">1,204</span></div>
+      <div class="filter-item">여성의류 <span class="filter-count">824</span></div>
+      <div class="filter-item">남성의류 <span class="filter-count">512</span></div>
+      <div class="filter-item">신발 <span class="filter-count">348</span></div>
+      <div class="filter-item">가방/잡화 <span class="filter-count">290</span></div>
+      <div class="filter-item">액세서리 <span class="filter-count">415</span></div>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-group-name">상점</div>
+      <div class="filter-item">미소패션 <span class="filter-count">824</span></div>
+      <div class="filter-item">스타일슈즈 <span class="filter-count">348</span></div>
+      <div class="filter-item">골든액세서리 <span class="filter-count">415</span></div>
+      <div class="filter-item">백팩나라 <span class="filter-count">290</span></div>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-group-name">가격대</div>
+      <div class="price-range">
+        <input class="price-input" type="number" placeholder="최소" value="">
+        <span class="price-sep">~</span>
+        <input class="price-input" type="number" placeholder="최대" value="">
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-group-name">상태</div>
+      <div class="filter-item">세일 중</div>
+      <div class="filter-item">재고 있음</div>
+      <div class="filter-item">신상품</div>
+    </div>
+  </aside>
+
+  <!-- PRODUCTS AREA -->
+  <div class="products-area">
+    <div class="products-toolbar">
+      <div class="toolbar-left">
+        <button class="tag-btn active">전체</button>
+        <button class="tag-btn">신상품</button>
+        <button class="tag-btn">베스트</button>
+        <button class="tag-btn">세일</button>
+      </div>
+      <select class="sort-select">
+        <option>인기순</option>
+        <option>최신순</option>
+        <option>낮은 가격순</option>
+        <option>높은 가격순</option>
+      </select>
+    </div>
+
+    <div class="product-grid">
+      <a href="product-detail.html" class="product-card">
+        <div class="product-img">
+          <div class="product-badges"><span class="badge badge-accent">BEST</span></div>
+          <button class="wishlist-btn">♡</button>
+          👗
+        </div>
+        <div class="product-store">A-12 · 미소패션</div>
+        <div class="product-name">린넨 와이드 팬츠</div>
+        <div class="product-price">
+          <span class="price-current">18,000원</span>
+          <span class="price-original">35,000원</span>
+          <span class="price-rate">-49%</span>
+        </div>
+      </a>
+      <a href="product-detail.html" class="product-card">
+        <div class="product-img">
+          <div class="product-badges"><span class="badge badge-black">NEW</span></div>
+          <button class="wishlist-btn">♡</button>
+          👟
+        </div>
+        <div class="product-store">B-07 · 스타일슈즈</div>
+        <div class="product-name">캔버스 스니커즈</div>
+        <div class="product-price">
+          <span class="price-current">22,000원</span>
+          <span class="price-original">45,000원</span>
+          <span class="price-rate">-51%</span>
+        </div>
+      </a>
+      <a href="product-detail.html" class="product-card">
+        <div class="product-img">
+          <button class="wishlist-btn">♡</button>
+          💍
+        </div>
+        <div class="product-store">C-03 · 골든액세서리</div>
+        <div class="product-name">레이어드 목걸이 세트</div>
+        <div class="product-price">
+          <span class="price-current">12,000원</span>
+          <span class="price-original">28,000원</span>
+          <span class="price-rate">-57%</span>
+        </div>
+      </a>
+      <a href="product-detail.html" class="product-card">
+        <div class="product-img">
+          <button class="wishlist-btn">♡</button>
+          👜
+        </div>
+        <div class="product-store">A-22 · 백팩나라</div>
+        <div class="product-name">미니 크로스백</div>
+        <div class="product-price">
+          <span class="price-current">25,000원</span>
+          <span class="price-original">52,000원</span>
+          <span class="price-rate">-52%</span>
+        </div>
+      </a>
+      <a href="product-detail.html" class="product-card">
+        <div class="product-img">
+          <div class="product-badges"><span class="badge badge-accent">SALE</span></div>
+          <button class="wishlist-btn">♡</button>
+          👔
+        </div>
+        <div class="product-store">A-12 · 미소패션</div>
+        <div class="product-name">오버핏 줄무늬 셔츠</div>
+        <div class="product-price">
+          <span class="price-current">19,000원</span>
+          <span class="price-original">38,000원</span>
+          <span class="price-rate">-50%</span>
+        </div>
+      </a>
+      <a href="product-detail.html" class="product-card">
+        <div class="product-img">
+          <button class="wishlist-btn">♡</button>
+          👒
+        </div>
+        <div class="product-store">C-03 · 골든액세서리</div>
+        <div class="product-name">밀짚 버킷햇</div>
+        <div class="product-price">
+          <span class="price-current">15,000원</span>
+          <span class="price-original">29,000원</span>
+          <span class="price-rate">-48%</span>
+        </div>
+      </a>
+      <a href="product-detail.html" class="product-card">
+        <div class="product-img">
+          <div class="product-badges"><span class="badge badge-black">NEW</span></div>
+          <button class="wishlist-btn">♡</button>
+          🧥
+        </div>
+        <div class="product-store">A-12 · 미소패션</div>
+        <div class="product-name">루즈핏 트렌치코트</div>
+        <div class="product-price">
+          <span class="price-current">45,000원</span>
+          <span class="price-original">89,000원</span>
+          <span class="price-rate">-49%</span>
+        </div>
+      </a>
+      <a href="product-detail.html" class="product-card">
+        <div class="product-img">
+          <button class="wishlist-btn">♡</button>
+          👞
+        </div>
+        <div class="product-store">B-07 · 스타일슈즈</div>
+        <div class="product-name">클래식 로퍼</div>
+        <div class="product-price">
+          <span class="price-current">32,000원</span>
+          <span class="price-original">68,000원</span>
+          <span class="price-rate">-53%</span>
+        </div>
+      </a>
+      <a href="product-detail.html" class="product-card">
+        <div class="product-img">
+          <div class="product-badges"><span class="badge badge-accent">BEST</span></div>
+          <button class="wishlist-btn">♡</button>
+          💎
+        </div>
+        <div class="product-store">C-03 · 골든액세서리</div>
+        <div class="product-name">진주 드롭 귀걸이</div>
+        <div class="product-price">
+          <span class="price-current">8,000원</span>
+          <span class="price-original">18,000원</span>
+          <span class="price-rate">-56%</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="pagination">
+      <button class="page-btn active">1</button>
+      <button class="page-btn">2</button>
+      <button class="page-btn">3</button>
+      <button class="page-btn">4</button>
+      <button class="page-btn">5</button>
+      <button class="page-btn">›</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="index.html" class="logo">지하가<span>.</span></a>
+      <p class="footer-desc">대전 중앙로 지하상가 상인들과 전국 소비자를 연결하는 온라인 플랫폼입니다.</p>
+    </div>
+    <div class="footer-col"><h4>쇼핑</h4><ul><li><a href="#">전체 상품</a></li><li><a href="#">카테고리</a></li><li><a href="#">신상품</a></li><li><a href="#">베스트</a></li></ul></div>
+    <div class="footer-col"><h4>상가</h4><ul><li><a href="#">상가 목록</a></li><li><a href="#">입점 안내</a></li></ul></div>
+    <div class="footer-col"><h4>고객센터</h4><ul><li><a href="#">공지사항</a></li><li><a href="#">FAQ</a></li><li><a href="#">배송 안내</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 지하가. All rights reserved.</span>
+    <span>대전광역시 중구 중앙로 지하상가</span>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.filter-item').forEach(item => {
+    item.addEventListener('click', function() {
+      this.closest('.filter-group').querySelectorAll('.filter-item').forEach(i => i.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+  document.querySelectorAll('.tag-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

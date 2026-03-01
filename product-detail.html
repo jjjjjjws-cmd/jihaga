@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>지하가 · 린넨 와이드 팬츠</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --black:#0e0e0e;--white:#f5f4f0;--accent:#c8401a;--gray:#888;--light:#e8e6e0;--bg:#f0efe9; }
+body { background:var(--white); color:var(--black); font-family:'Noto Sans KR',sans-serif; font-weight:300; }
+a { text-decoration:none; color:inherit; }
+
+nav { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; justify-content:space-between; align-items:center; padding:20px 40px; background:var(--white); border-bottom:1px solid var(--light); }
+.logo { font-family:'Noto Serif KR',serif; font-size:22px; font-weight:700; }
+.logo span { color:var(--accent); }
+nav ul { display:flex; gap:32px; list-style:none; }
+nav ul a { font-size:13px; transition:color 0.2s; }
+nav ul a:hover { color:var(--accent); }
+.nav-actions { display:flex; gap:16px; align-items:center; }
+.btn-login { font-size:13px; color:var(--gray); }
+.btn-cart { background:var(--black); color:var(--white); border:none; padding:8px 18px; font-size:12px; font-family:'Noto Sans KR',sans-serif; cursor:pointer; transition:background 0.2s; }
+.btn-cart:hover { background:var(--accent); }
+
+/* BREADCRUMB */
+.breadcrumb {
+  margin-top: 61px;
+  padding: 16px 40px;
+  font-size: 12px;
+  color: var(--gray);
+  border-bottom: 1px solid var(--light);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.breadcrumb a { color: var(--gray); transition: color 0.2s; }
+.breadcrumb a:hover { color: var(--black); }
+.breadcrumb-sep { color: var(--light); }
+.breadcrumb-current { color: var(--black); }
+
+/* PRODUCT DETAIL */
+.product-detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: calc(100vh - 100px);
+}
+
+/* GALLERY */
+.gallery {
+  position: sticky;
+  top: 61px;
+  height: calc(100vh - 61px);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+
+.gallery-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 120px;
+  position: relative;
+}
+
+.gallery-thumbs {
+  display: flex;
+  gap: 2px;
+  padding: 12px;
+}
+
+.gallery-thumb {
+  width: 64px; height: 64px;
+  background: var(--light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: border-color 0.2s;
+}
+.gallery-thumb.active { border-color: var(--black); }
+
+.gallery-badge {
+  position: absolute;
+  top: 24px; left: 24px;
+  background: var(--accent);
+  color: var(--white);
+  font-size: 11px;
+  padding: 5px 10px;
+  letter-spacing: 0.5px;
+}
+
+/* INFO */
+.product-info {
+  padding: 48px 48px 48px;
+  border-left: 1px solid var(--light);
+  overflow-y: auto;
+}
+
+.store-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--gray);
+  margin-bottom: 16px;
+  transition: color 0.2s;
+}
+.store-link:hover { color: var(--accent); }
+
+.product-name {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 20px;
+}
+
+.rating-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  font-size: 13px;
+}
+.stars { color: #f0a500; letter-spacing: 2px; }
+.rating-count { color: var(--gray); font-size: 12px; }
+
+.price-section {
+  padding: 20px 0;
+  border-top: 1px solid var(--light);
+  border-bottom: 1px solid var(--light);
+  margin-bottom: 28px;
+}
+
+.price-original-row {
+  font-size: 13px;
+  color: var(--gray);
+  text-decoration: line-through;
+  margin-bottom: 6px;
+}
+
+.price-main-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.price-main {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.price-discount {
+  font-size: 20px;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* OPTIONS */
+.option-section { margin-bottom: 24px; }
+.option-label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--gray); margin-bottom: 12px; display: block; }
+
+.color-options { display: flex; gap: 8px; }
+.color-btn {
+  width: 32px; height: 32px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  position: relative;
+}
+.color-btn.active { border-color: var(--black); }
+.color-btn::after { content: attr(data-label); position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 10px; white-space: nowrap; color: var(--gray); opacity: 0; transition: opacity 0.2s; }
+.color-btn:hover::after, .color-btn.active::after { opacity: 1; }
+
+.size-options { display: flex; gap: 8px; flex-wrap: wrap; }
+.size-btn {
+  padding: 8px 16px;
+  border: 1px solid var(--light);
+  background: var(--white);
+  font-size: 13px;
+  font-family: 'Noto Sans KR', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 48px;
+  text-align: center;
+}
+.size-btn:hover { border-color: var(--black); }
+.size-btn.active { background: var(--black); color: var(--white); border-color: var(--black); }
+.size-btn.sold-out { color: var(--light); cursor: default; text-decoration: line-through; }
+
+/* QTY */
+.qty-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 28px;
+}
+.qty-btn {
+  width: 40px; height: 40px;
+  border: 1px solid var(--light);
+  background: var(--white);
+  font-size: 18px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+}
+.qty-btn:hover { background: var(--bg); }
+.qty-display {
+  width: 56px; height: 40px;
+  border-top: 1px solid var(--light);
+  border-bottom: 1px solid var(--light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 500;
+}
+
+/* ACTIONS */
+.action-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.btn-buy {
+  flex: 1;
+  background: var(--black);
+  color: var(--white);
+  border: none;
+  padding: 16px;
+  font-size: 14px;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: background 0.2s;
+}
+.btn-buy:hover { background: var(--accent); }
+.btn-buy.accent { background: var(--accent); }
+.btn-buy.accent:hover { opacity: 0.85; }
+.btn-wish {
+  width: 52px;
+  border: 1px solid var(--light);
+  background: var(--white);
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-wish:hover { border-color: var(--black); }
+
+/* DELIVERY INFO */
+.delivery-info {
+  background: var(--bg);
+  padding: 20px;
+  margin-bottom: 28px;
+}
+.delivery-row {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+  margin-bottom: 10px;
+  align-items: flex-start;
+}
+.delivery-row:last-child { margin-bottom: 0; }
+.delivery-key { font-size: 11px; color: var(--gray); letter-spacing: 0.5px; min-width: 60px; padding-top: 1px; }
+.delivery-val { line-height: 1.6; }
+.delivery-highlight { color: var(--accent); font-weight: 500; }
+
+/* TABS */
+.tabs {
+  border-top: 1px solid var(--light);
+  margin-top: 32px;
+}
+.tab-nav { display: flex; border-bottom: 1px solid var(--light); }
+.tab-btn {
+  padding: 14px 20px;
+  font-size: 13px;
+  font-family: 'Noto Sans KR', sans-serif;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  color: var(--gray);
+  transition: all 0.2s;
+  margin-bottom: -1px;
+}
+.tab-btn.active { color: var(--black); border-bottom-color: var(--black); }
+.tab-content { padding: 24px 0; font-size: 13px; line-height: 1.9; color: #555; display: none; }
+.tab-content.active { display: block; }
+
+/* RELATED */
+.related { padding: 60px 40px; border-top: 1px solid var(--light); }
+.section-tag { font-size:11px; letter-spacing:3px; color:var(--accent); text-transform:uppercase; margin-bottom:8px; display:block; }
+.section-title { font-family:'Noto Serif KR',serif; font-size:24px; font-weight:700; margin-bottom:32px; }
+.related-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+
+/* FOOTER */
+footer { background:var(--black); color:#555; padding:60px 40px 40px; }
+.footer-top { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:48px; padding-bottom:48px; border-bottom:1px solid #1e1e1e; margin-bottom:32px; }
+.footer-brand .logo { display:block; margin-bottom:16px; color:var(--white); }
+.footer-desc { font-size:13px; line-height:1.8; max-width:280px; }
+.footer-col h4 { font-size:11px; letter-spacing:2px; color:var(--white); text-transform:uppercase; margin-bottom:20px; }
+.footer-col ul { list-style:none; }
+.footer-col ul li { margin-bottom:12px; }
+.footer-col ul a { font-size:13px; color:#555; transition:color 0.2s; }
+.footer-col ul a:hover { color:var(--white); }
+.footer-bottom { display:flex; justify-content:space-between; font-size:12px; }
+
+@media (max-width: 900px) {
+  .product-detail { grid-template-columns: 1fr; }
+  .gallery { position: static; height: 360px; }
+  .product-info { padding: 28px 20px; border-left: none; border-top: 1px solid var(--light); }
+  nav { padding: 16px 20px; }
+  nav ul { display: none; }
+  .breadcrumb { padding: 16px 20px; }
+  .related { padding: 40px 20px; }
+  .related-grid { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">지하가<span>.</span></a>
+  <ul>
+    <li><a href="products.html">전체 상품</a></li>
+    <li><a href="#">상가 목록</a></li>
+    <li><a href="#">이벤트</a></li>
+    <li><a href="#">공지사항</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="login.html" class="btn-login">로그인</a>
+    <a href="cart.html"><button class="btn-cart">장바구니 2</button></a>
+  </div>
+</nav>
+
+<div class="breadcrumb">
+  <a href="index.html">홈</a>
+  <span class="breadcrumb-sep">›</span>
+  <a href="products.html">전체 상품</a>
+  <span class="breadcrumb-sep">›</span>
+  <a href="#">여성의류</a>
+  <span class="breadcrumb-sep">›</span>
+  <span class="breadcrumb-current">린넨 와이드 팬츠</span>
+</div>
+
+<div class="product-detail">
+  <!-- GALLERY -->
+  <div class="gallery">
+    <div class="gallery-main">
+      <span class="gallery-badge">-49%</span>
+      <span id="mainEmoji">👗</span>
+    </div>
+    <div class="gallery-thumbs">
+      <div class="gallery-thumb active" onclick="setEmoji('👗', this)">👗</div>
+      <div class="gallery-thumb" onclick="setEmoji('🧵', this)">🧵</div>
+      <div class="gallery-thumb" onclick="setEmoji('📐', this)">📐</div>
+      <div class="gallery-thumb" onclick="setEmoji('🏷️', this)">🏷️</div>
+    </div>
+  </div>
+
+  <!-- INFO -->
+  <div class="product-info">
+    <a href="#" class="store-link">🏪 미소패션 · A-12호 →</a>
+    <h1 class="product-name">린넨 와이드 팬츠</h1>
+    <div class="rating-row">
+      <span class="stars">★★★★★</span>
+      <span>4.8</span>
+      <span class="rating-count">(리뷰 128개)</span>
+    </div>
+
+    <div class="price-section">
+      <div class="price-original-row">정가 35,000원</div>
+      <div class="price-main-row">
+        <span class="price-main">18,000원</span>
+        <span class="price-discount">49% OFF</span>
+      </div>
+    </div>
+
+    <div class="option-section">
+      <span class="option-label">색상</span>
+      <div class="color-options">
+        <button class="color-btn active" style="background:#e8e6e0;" data-label="아이보리"></button>
+        <button class="color-btn" style="background:#0e0e0e;" data-label="블랙"></button>
+        <button class="color-btn" style="background:#8B6F5C;" data-label="카멜"></button>
+        <button class="color-btn" style="background:#5C7A8B;" data-label="블루그레이"></button>
+      </div>
+    </div>
+
+    <div class="option-section" style="margin-bottom:20px;">
+      <span class="option-label">사이즈</span>
+      <div class="size-options">
+        <button class="size-btn sold-out">XS</button>
+        <button class="size-btn">S</button>
+        <button class="size-btn active">M</button>
+        <button class="size-btn">L</button>
+        <button class="size-btn">XL</button>
+        <button class="size-btn">XXL</button>
+      </div>
+    </div>
+
+    <div class="option-section">
+      <span class="option-label">수량</span>
+      <div class="qty-row">
+        <button class="qty-btn" onclick="changeQty(-1)">−</button>
+        <div class="qty-display" id="qty">1</div>
+        <button class="qty-btn" onclick="changeQty(1)">+</button>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <a href="cart.html" style="flex:1; display:flex;">
+        <button class="btn-buy" style="width:100%">장바구니 담기</button>
+      </a>
+      <a href="checkout.html" style="flex:1; display:flex;">
+        <button class="btn-buy accent" style="width:100%">바로 구매</button>
+      </a>
+      <button class="btn-wish">♡</button>
+    </div>
+
+    <div class="delivery-info">
+      <div class="delivery-row">
+        <span class="delivery-key">배송</span>
+        <span class="delivery-val"><span class="delivery-highlight">오전 주문 시 당일 출고</span> · 전국 1~2일 도착</span>
+      </div>
+      <div class="delivery-row">
+        <span class="delivery-key">배송비</span>
+        <span class="delivery-val">3,000원 (30,000원 이상 무료)</span>
+      </div>
+      <div class="delivery-row">
+        <span class="delivery-key">교환/반품</span>
+        <span class="delivery-val">수령 후 7일 이내 가능 · 단순변심 왕복 배송비 고객 부담</span>
+      </div>
+      <div class="delivery-row">
+        <span class="delivery-key">판매처</span>
+        <span class="delivery-val">대전 중앙로 지하상가 미소패션 A-12호 (직접 방문 가능)</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="showTab('detail', this)">상품 상세</button>
+        <button class="tab-btn" onclick="showTab('review', this)">리뷰 128</button>
+        <button class="tab-btn" onclick="showTab('qna', this)">Q&A</button>
+      </div>
+      <div class="tab-content active" id="tab-detail">
+        <p>여름을 위한 가볍고 시원한 린넨 소재 와이드 팬츠입니다.</p>
+        <br>
+        <p>▪ 소재: 린넨 100%<br>▪ 허리: 고무줄 + 끈 조절<br>▪ 컬러: 아이보리, 블랙, 카멜, 블루그레이<br>▪ 세탁: 손세탁 권장 (30°C 이하)</p>
+        <br>
+        <p>와이드한 실루엣으로 어떤 체형에도 잘 어울리며, 통기성이 좋아 여름철 착용하기 좋습니다. 키 165cm 55kg 기준 M 사이즈 착용 시 발목 기장입니다.</p>
+      </div>
+      <div class="tab-content" id="tab-review">
+        <p>★★★★★ — 정말 시원하고 예뻐요. 두 장 더 샀습니다! (2025.01.03)</p>
+        <br>
+        <p>★★★★☆ — 소재가 좋고 착용감이 편해요. 배송도 빠르고요. (2024.12.30)</p>
+        <br>
+        <p>★★★★★ — 가격 대비 퀄리티 최고예요. 중앙로 직접 가서 봤는데 온라인이 훨씬 편하네요. (2024.12.28)</p>
+      </div>
+      <div class="tab-content" id="tab-qna">
+        <p>Q. 허리 사이즈가 70인데 L 사이즈 맞을까요?</p>
+        <p style="margin-top:8px;color:var(--accent)">A. 고무줄이라 70~80cm까지 충분히 가능합니다! — 미소패션</p>
+        <br>
+        <p>Q. 재고 있나요?</p>
+        <p style="margin-top:8px;color:var(--accent)">A. 네, 현재 M, L, XL 재고 있습니다. — 미소패션</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RELATED -->
+<div class="related">
+  <span class="section-tag">Related Products</span>
+  <div class="section-title">같은 상점의 다른 상품</div>
+  <div class="related-grid">
+    <a href="product-detail.html" style="cursor:pointer;">
+      <div style="background:var(--bg);aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;font-size:48px;margin-bottom:12px;">👔</div>
+      <div style="font-size:10px;color:var(--gray);margin-bottom:4px;">미소패션</div>
+      <div style="font-size:13px;margin-bottom:8px;">오버핏 줄무늬 셔츠</div>
+      <div style="font-family:'Noto Serif KR',serif;font-size:15px;font-weight:700;">19,000원</div>
+    </a>
+    <a href="product-detail.html" style="cursor:pointer;">
+      <div style="background:var(--bg);aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;font-size:48px;margin-bottom:12px;">🧥</div>
+      <div style="font-size:10px;color:var(--gray);margin-bottom:4px;">미소패션</div>
+      <div style="font-size:13px;margin-bottom:8px;">루즈핏 트렌치코트</div>
+      <div style="font-family:'Noto Serif KR',serif;font-size:15px;font-weight:700;">45,000원</div>
+    </a>
+    <a href="product-detail.html" style="cursor:pointer;">
+      <div style="background:var(--bg);aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;font-size:48px;margin-bottom:12px;">👗</div>
+      <div style="font-size:10px;color:var(--gray);margin-bottom:4px;">미소패션</div>
+      <div style="font-size:13px;margin-bottom:8px;">플리츠 미디 스커트</div>
+      <div style="font-family:'Noto Serif KR',serif;font-size:15px;font-weight:700;">22,000원</div>
+    </a>
+    <a href="product-detail.html" style="cursor:pointer;">
+      <div style="background:var(--bg);aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;font-size:48px;margin-bottom:12px;">🧣</div>
+      <div style="font-size:10px;color:var(--gray);margin-bottom:4px;">미소패션</div>
+      <div style="font-size:13px;margin-bottom:8px;">스트라이프 니트 조끼</div>
+      <div style="font-family:'Noto Serif KR',serif;font-size:15px;font-weight:700;">28,000원</div>
+    </a>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand"><a href="index.html" class="logo">지하가<span>.</span></a><p class="footer-desc">대전 중앙로 지하상가 상인들과 전국 소비자를 연결하는 온라인 플랫폼입니다.</p></div>
+    <div class="footer-col"><h4>쇼핑</h4><ul><li><a href="#">전체 상품</a></li><li><a href="#">카테고리</a></li><li><a href="#">신상품</a></li><li><a href="#">베스트</a></li></ul></div>
+    <div class="footer-col"><h4>상가</h4><ul><li><a href="#">상가 목록</a></li><li><a href="#">입점 안내</a></li></ul></div>
+    <div class="footer-col"><h4>고객센터</h4><ul><li><a href="#">공지사항</a></li><li><a href="#">FAQ</a></li><li><a href="#">배송 안내</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><span>© 2025 지하가. All rights reserved.</span><span>대전광역시 중구 중앙로 지하상가</span></div>
+</footer>
+
+<script>
+let qty = 1;
+function changeQty(d) {
+  qty = Math.max(1, qty + d);
+  document.getElementById('qty').textContent = qty;
+}
+function setEmoji(e, el) {
+  document.getElementById('mainEmoji').textContent = e;
+  document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+document.querySelectorAll('.size-btn:not(.sold-out)').forEach(b => {
+  b.addEventListener('click', function() {
+    document.querySelectorAll('.size-btn').forEach(s => s.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+document.querySelectorAll('.color-btn').forEach(b => {
+  b.addEventListener('click', function() {
+    document.querySelectorAll('.color-btn').forEach(c => c.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
