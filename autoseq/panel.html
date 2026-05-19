@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoSeq</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 13px; background: #f8fafc; color: #1e293b; width: 360px; min-height: 100vh; }
+
+    .header { background: #1e293b; color: #f1f5f9; padding: 10px 14px; display: flex; align-items: center; gap: 8px; }
+    .header h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.5px; }
+    .header .domain { font-size: 11px; color: #94a3b8; margin-left: auto; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .tabs { display: flex; background: #e2e8f0; border-bottom: 1px solid #cbd5e1; }
+    .tab-btn { flex: 1; padding: 8px 0; border: none; background: none; cursor: pointer; font-size: 12px; color: #64748b; font-weight: 500; transition: all 0.15s; }
+    .tab-btn.active { background: #f8fafc; color: #0f172a; border-bottom: 2px solid #6366f1; }
+    .tab-btn:hover:not(.active) { background: #f1f5f9; }
+
+    .tab-panel { display: none; padding: 12px; }
+    .tab-panel.active { display: block; }
+
+    /* Elements tab */
+    .section-title { font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .btn { padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 500; transition: all 0.15s; }
+    .btn-primary { background: #6366f1; color: white; }
+    .btn-primary:hover { background: #4f46e5; }
+    .btn-primary:disabled { background: #a5b4fc; cursor: not-allowed; }
+    .btn-danger { background: #fee2e2; color: #dc2626; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-secondary { background: #e2e8f0; color: #475569; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-success { background: #dcfce7; color: #16a34a; }
+    .btn-success:hover { background: #bbf7d0; }
+    .btn-sm { padding: 3px 8px; font-size: 11px; border-radius: 4px; }
+
+    .select-hint { font-size: 11px; color: #f59e0b; background: #fefce8; border: 1px solid #fde68a; border-radius: 6px; padding: 6px 10px; margin-bottom: 10px; display: none; }
+    .select-hint.visible { display: block; }
+
+    .elem-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; max-height: 280px; overflow-y: auto; }
+    .elem-item { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+    .elem-item-row { display: flex; align-items: center; gap: 6px; }
+    .elem-name { font-weight: 600; font-size: 12px; color: #1e293b; cursor: pointer; flex: 1; min-width: 0; }
+    .elem-name:hover { color: #6366f1; }
+    .elem-name-input { font-weight: 600; font-size: 12px; color: #1e293b; border: 1px solid #6366f1; border-radius: 4px; padding: 1px 4px; flex: 1; min-width: 0; outline: none; }
+    .elem-tag { font-size: 10px; background: #f1f5f9; color: #64748b; padding: 1px 5px; border-radius: 3px; flex-shrink: 0; }
+    .elem-selector { font-family: 'Courier New', monospace; font-size: 10px; color: #6366f1; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .elem-selector:hover { text-decoration: underline; }
+    .elem-selector-input { font-family: 'Courier New', monospace; font-size: 10px; color: #6366f1; border: 1px solid #6366f1; border-radius: 4px; padding: 1px 4px; width: 100%; outline: none; }
+
+    /* Sequence tab */
+    .seq-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .seq-item { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+    .seq-item.active { border-color: #6366f1; background: #eef2ff; }
+    .seq-name { font-weight: 600; font-size: 12px; flex: 1; }
+    .seq-meta { font-size: 10px; color: #94a3b8; }
+
+    .seq-editor { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+    .seq-editor-header { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .seq-editor-header input { flex: 1; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 8px; font-size: 12px; outline: none; }
+    .seq-editor-header input:focus { border-color: #6366f1; }
+
+    .repeat-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12px; }
+    .repeat-row input[type="number"] { width: 60px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 6px; font-size: 12px; outline: none; }
+    .repeat-row input[type="number"]:focus { border-color: #6366f1; }
+    .repeat-row label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+
+    .steps-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; max-height: 400px; overflow-y: auto; }
+    .step-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; }
+    .step-card-header { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
+    .step-num { font-size: 10px; font-weight: 700; color: white; background: #6366f1; border-radius: 3px; padding: 1px 5px; }
+    .step-card-header select, .step-card-header input[type="number"] { border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 6px; font-size: 11px; outline: none; }
+    .step-card-header select:focus, .step-card-header input:focus { border-color: #6366f1; }
+    .step-delay-label { font-size: 11px; color: #64748b; }
+    .step-remove { margin-left: auto; background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 14px; padding: 0 4px; }
+    .step-remove:hover { color: #dc2626; }
+
+    .step-row { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+    .step-row label { font-size: 11px; color: #64748b; min-width: 50px; padding-top: 4px; flex-shrink: 0; }
+    .step-row select, .step-row input[type="text"], .step-row input[type="number"] { border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 6px; font-size: 11px; outline: none; flex: 1; min-width: 0; }
+    .step-row select:focus, .step-row input:focus { border-color: #6366f1; }
+    .step-row textarea { border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 6px; font-size: 11px; outline: none; flex: 1; min-width: 0; resize: vertical; font-family: inherit; }
+    .step-row textarea:focus { border-color: #6366f1; }
+    .step-list-mode { display: flex; align-items: center; gap: 4px; font-size: 11px; color: #64748b; margin-bottom: 4px; }
+    .step-list-mode label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+
+    .coord-row { display: flex; gap: 6px; }
+    .coord-row label { font-size: 11px; color: #64748b; }
+    .coord-row input { width: 70px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 6px; font-size: 11px; outline: none; }
+    .coord-row input:focus { border-color: #6366f1; }
+
+    .cond-row { border-top: 1px solid #e2e8f0; margin-top: 6px; padding-top: 6px; }
+    .cond-row select { border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 6px; font-size: 11px; outline: none; width: 100%; }
+    .cond-row select:focus { border-color: #6366f1; }
+    .cond-extra { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+    .cond-extra input { border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 6px; font-size: 11px; outline: none; }
+    .cond-extra input:focus { border-color: #6366f1; }
+
+    .run-controls { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+    .run-progress { font-size: 11px; color: #6366f1; }
+    .run-status { font-size: 11px; padding: 4px 10px; border-radius: 6px; margin-bottom: 8px; display: none; }
+    .run-status.success { display: block; background: #dcfce7; color: #16a34a; }
+    .run-status.error { display: block; background: #fee2e2; color: #dc2626; }
+
+    /* Log tab */
+    .log-list { background: #0f172a; border-radius: 8px; padding: 10px; font-family: 'Courier New', monospace; font-size: 11px; max-height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .log-entry { display: flex; gap: 8px; }
+    .log-ts { color: #475569; flex-shrink: 0; }
+    .log-level-info { color: #22d3ee; }
+    .log-level-error { color: #f87171; }
+    .log-msg { color: #e2e8f0; word-break: break-all; }
+
+    .empty-state { text-align: center; color: #94a3b8; font-size: 12px; padding: 20px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>AutoSeq</h1>
+    <span class="domain" id="domainLabel">-</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="elements">요소 관리</button>
+    <button class="tab-btn" data-tab="sequence">시퀀스</button>
+    <button class="tab-btn" data-tab="log">로그</button>
+  </div>
+
+  <!-- Elements Tab -->
+  <div class="tab-panel active" id="tab-elements">
+    <div class="section-title">등록된 요소</div>
+    <div class="select-hint" id="selectHint">요소를 클릭하여 선택하세요. 다시 누르면 취소됩니다.</div>
+    <div class="elem-list" id="elemList">
+      <div class="empty-state">등록된 요소가 없습니다</div>
+    </div>
+    <button class="btn btn-primary" id="btnAddElem" style="width:100%">+ 요소 추가 (클릭 선택)</button>
+  </div>
+
+  <!-- Sequence Tab -->
+  <div class="tab-panel" id="tab-sequence">
+    <div class="section-title">시퀀스 목록</div>
+    <div class="seq-list" id="seqList">
+      <div class="empty-state">시퀀스가 없습니다</div>
+    </div>
+    <button class="btn btn-secondary btn-sm" id="btnNewSeq" style="margin-bottom:12px">+ 새 시퀀스</button>
+
+    <div class="seq-editor" id="seqEditor" style="display:none">
+      <div class="seq-editor-header">
+        <input type="text" id="seqName" placeholder="시퀀스 이름">
+        <button class="btn btn-danger btn-sm" id="btnDeleteSeq">삭제</button>
+        <button class="btn btn-primary btn-sm" id="btnSaveSeq">저장</button>
+      </div>
+
+      <div class="repeat-row">
+        <span>반복</span>
+        <input type="number" id="repeatCount" value="1" min="1">
+        <span>회</span>
+        <label>
+          <input type="checkbox" id="infiniteCheck">
+          무한반복
+        </label>
+      </div>
+
+      <div class="section-title">단계</div>
+      <div class="steps-list" id="stepsList"></div>
+      <button class="btn btn-secondary btn-sm" id="btnAddStep" style="width:100%;margin-bottom:8px">+ 단계 추가</button>
+
+      <div class="run-status" id="runStatus"></div>
+      <div class="run-controls">
+        <button class="btn btn-success" id="btnRun" style="flex:1">▶ 실행</button>
+        <button class="btn btn-danger" id="btnStop" style="flex:1">■ 중지</button>
+        <span class="run-progress" id="runProgress"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log Tab -->
+  <div class="tab-panel" id="tab-log">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div class="section-title" style="margin-bottom:0">디버그 로그</div>
+      <button class="btn btn-danger btn-sm" id="btnClearLog">초기화</button>
+    </div>
+    <div class="log-list" id="logList">
+      <div class="empty-state" style="color:#475569">로그 없음</div>
+    </div>
+  </div>
+
+  <script src="panel.js"></script>
+</body>
+</html>

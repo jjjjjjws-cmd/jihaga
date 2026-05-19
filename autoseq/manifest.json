@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "AutoSeq",
+  "version": "1.0.0",
+  "description": "웹사이트 DOM 요소를 등록하고 자동화 시퀀스를 만들어 반복 작업을 자동화하는 확장",
+  "permissions": ["scripting", "storage", "sidePanel", "tabs"],
+  "host_permissions": ["<all_urls>"],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icon.png",
+      "48": "icon.png",
+      "128": "icon.png"
+    }
+  },
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  }
+}
